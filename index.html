@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>מעבדת עיבוד אותות 035039 — למידה וחדר בוחן אופליין</title>
+  <meta name="description" content="פלטפורמת למידה אינטראקטיבית בעברית וחדר בוחן חומר פתוח (בטוח למצב טיסה) לקורס עיבוד אותות לדיאגנוסטיקה ותנודות 035039 — עד כולל DFT.">
+  <meta name="theme-color" content="#f5f1e8">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231c2230'/%3E%3Cpath d='M4 16 C8 6, 12 6, 16 16 C20 26, 24 26, 28 16' fill='none' stroke='%23ffd84d' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
+
+  <!-- 100% Local Vendored KaTeX (ZERO CDN — Airplane Mode Safe!) -->
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="styles/custom.css">
+</head>
+<body>
+  <header class="topbar" id="topbar"></header>
+  <main id="app" class="container"></main>
+
+  <!-- Generated static fallback (for no-JS readers / print) -->
+  <div id="static-fallback" class="container">
+    <!-- STATIC-CONTENT-START -->
+    <h1>עיבוד אותות לדיאגנוסטיקה ותנודות (035039) — עותק סטטי</h1>
+    <p>קורס אינטראקטיבי + חדר בוחן חומר פתוח (עד כולל DFT): 5 מודולים, 10 שיעורים מודרכים, 8 אלגוריתמי פתרון, 6 מקרי בוחן ו-33 שאלות תרגול.</p>
+    <section><h2>מודול 1: אותות מחזוריים, תדר בסיס ופעימות (הרצאה 1 + תרגול 1)</h2><p>איך קובעים אם סכום של גלים הוא מחזורי, מהו תדר הבסיס $f_0$ בשיטת ה-$\mathrm{GCD}$, למה קצב הפעימות הוא $2f_m$ ולא $f_m$, ומה קורה כשקוטמים $1.1$ מחזורים.</p>
+    <h3>סיווג אותות (הרצאה 1)</h3><ul>
+          <li><strong>רציף</strong> $x(t)$ מול <strong>דגום</strong> $x[n]=x(n\Delta)$ כאשר $\Delta=1/f_s$.</li>
+          <li><strong>דטרמיניסטי</strong>: מחזורי ($x(t+T_0)=x(t)$), כמעט-מחזורי (יחס תדרים אי-רציונלי, כמו $\sqrt{2}$ או $\pi$), או טרנזיינטי (דועך ל-0, אנרגיה סופית $E=\int|x(t)|^2dt<\infty$).</li>
+          <li><strong>פונקציית הלם דיראק</strong> $\delta(t)$: שטח $1$, ותכונת הדגימה $\int g(t)\delta(t-t_0)\,dt = g(t_0)$.</li>
+        </ul>
+    <h3>תדר בסיס בשיטת GCD (תרגול 1)</h3><p>לסכום תדרים רציונליים $f_i = n_i / D$ (מכנה משותף $D$):</p>
+          $$f_0 = \frac{\mathrm{GCD}(n_1,n_2,\dots)}{D}, \qquad T_0 = \frac{1}{f_0}$$
+          <p>קבוע DC ($C + x(t)$) <strong>אינו משנה</strong> את המחזוריות — הוא רק תורם $c_0 = C$.</p>
+    <h3>פעימות ופאזורים באותו תדר</h3><ul>
+          <li>$\cos(\omega_1 t)+\cos(\omega_2 t)=2\cos(\omega_c t)\cos(\omega_m t)$ עם $f_c=\frac{f_1+f_2}{2}$, $f_m=\frac{|f_2-f_1|}{2}$.</li>
+          <li><strong>קצב שיאי המעטפת (פעימות):</strong> $f_{\mathrm{beat}} = 2f_m = |f_2 - f_1|$.</li>
+          <li><strong>חיבור באותו תדר:</strong> $A\cos(\omega t)+B\sin(\omega t)=R\cos(\omega t-\varphi)$ עם $R=\sqrt{A^2+B^2}$ — התדר אינו משתנה!</li>
+        </ul>
+    </section>
+    <section><h2>מודול 2: טורי פורייה, סימטריה ופרסוול (הרצאה 2 + תרגול 1 + בוחן שאלה 1)</h2><p>פירוק אות מחזורי לטור ממשי ($a_n,b_n$) וקומפלקסי ($c_k$), קיצורי סימטריה שמונעים מלכודות כמו מועד ב' שאלה 1, תופעת גיבס, וחישוב הספק ממוצע (פרסוול).</p>
+    <h3>טור פורייה ממשי וקומפלקסי</h3>$$x(t) = \frac{a_0}{2} + \sum_{n=1}^{\infty}\big[a_n\cos(2\pi n f_0 t)+b_n\sin(2\pi n f_0 t)\big] = \sum_{k=-\infty}^{\infty} c_k e^{j2\pi k f_0 t}$$
+          <p>קשרי המרה: $c_0 = \frac{a_0}{2}$ (ממוצע), $c_k = \frac{a_k - j b_k}{2}$, $a_k = 2\mathrm{Re}(c_k)$, $b_k = -2\mathrm{Im}(c_k)$, $M_k = 2|c_k| = \sqrt{a_k^2+b_k^2}$.</p>
+    <h3>קיצורי סימטריה (חובה לפני אינטגרל!)</h3><ul>
+          <li><strong>זוגי</strong> $x(-t)=x(t) \implies$ כל $b_n = 0$.</li>
+          <li><strong>אי-זוגי</strong> $x(-t)=-x(t) \implies$ כל $a_0 = a_n = 0$!</li>
+          <li><strong>אנטי-סימטריית חצי-מחזור</strong> $x(t+T/2)=-x(t) \implies$ כל ההרמוניות הזוגיות ($n=2,4,\dots$) מתאפסות!</li>
+        </ul>
+    <h3>שוויון פרסוול (הספק ממוצע) ותופעת גיבס</h3>$$P = \frac{1}{T}\int_T |x(t)|^2\,dt = \sum_{k=-\infty}^{\infty}|c_k|^2 = c_0^2 + \frac{1}{2}\sum_{n=1}^{\infty}(a_n^2+b_n^2)$$
+          <p>אנרגיה במחזור אחד: $E_T = \int_T |x(t)|^2\,dt = T\cdot P$. תופעת גיבס: ~9% חריגת יתר ליד קפיצה שאינה נעלמת גם ב-$N\to\infty$.</p>
+    </section>
+    <section><h2>מודול 3: התמרת פורייה, מסרק הלמים וחלונות sinc (הרצאות 3–4 + תרגול 2 + בוחן שאלה 2)</h2><p>התמרת פורייה בתחום $f$ (הרץ), בדיקת $X(0)$, קונבולוציה בזמן מול כפל בחלון, רכבת פולסים ומסרק הלמים, ושלושת עיוותי ה-$\mathrm{sinc}$ (כולל בליעת רכיב חלש ב-dB).</p>
+    <h3>התמרת פורייה בתחום f ובדיקת X(0)</h3>$$X(f)=\int_{-\infty}^{\infty}x(t)e^{-j2\pi f t}\,dt, \qquad X(0)=\int_{-\infty}^{\infty}x(t)\,dt$$
+          <p><strong>זוגות חובה:</strong> $e^{-at}u(t)\leftrightarrow\frac{1}{a+j2\pi f}$, \; $\delta(t-t_0)\leftrightarrow e^{-j2\pi f t_0}$, \; מלבן ממורכז $(A,B)\leftrightarrow AB\,\mathrm{sinc}(fB)$, \; מלבן סיבתי $u(t)-u(t-B)\leftrightarrow\frac{1-e^{-j2\pi f B}}{j2\pi f}$.</p>
+    <h3>מסרק הלמים ורכבת פולסים (תרגול 2)</h3>$$\sum_{n=-\infty}^{\infty}\delta(t-nT_s) \Longleftrightarrow \frac{1}{T_s}\sum_{k=-\infty}^{\infty}\delta\!\left(f-\frac{k}{T_s}\right)$$
+          <p>במסרק הלמים טהור אותו גודל ($1/T_s$) קובע <strong>גם את המרווח וגם את הגובה</strong> בתדר! לרכבת פולסים ($A,B,T$): $c_k = \frac{AB}{T}\mathrm{sinc}(k B/T)$ ואפסים ב-$f = \pm m/B$.</p>
+    <h3>שלושת העיוותים של חלון מלבני (תרגול 2)</h3><ol>
+          <li>שינוי גובה הפיק כתלות ב-$T$ (גובה $T/2$ במקום משקל הלם $1/2$).</li>
+          <li>מריחת הפיק המרכזי לרוחב $2/T$ (אפסים ראשונים ב-$f_0 \pm 1/T$).</li>
+          <li>זליגת אנרגיה לפיקים צדיים ($-13\,\mathrm{dB}$ בפיק הצדי הראשון), שעלולה לבלוע רכיב חלש.</li>
+        </ol>
+        <p><strong>חלונות חלופיים:</strong> Hanning ($4/T$, $-31.5\,\mathrm{dB}$) ו-Hamming ($4/T$, $-42\,\mathrm{dB}$) מורידים זליגה ע"ח הכפלת רוחב הפיק המרכזי.</p>
+    </section>
+    <section><h2>מודול 4: דגימה, קיפול ספקטרלי (Aliasing) ו-Anti-Aliasing (הרצאה 5 + תרגול 3 + בוחן שאלה 3)</h2><p>משפט שאנון–נייקוויסט ($f_s > 2f_{\max}$), פירוק מכפלות וחזקות טריגונומטריות לפני דגימה, קיפול ספקטרלי (אקורדיון), הורדת קצב, חפיפת פסי רעש ותכן מסנן Anti-Aliasing.</p>
+    <h3>שאנון–נייקוויסט וקיפול (Aliasing)</h3><ul>
+          <li><strong>תנאי אי-התחזות (אי-שוויון חזק!):</strong> $f_s > 2f_{\max} \iff f_{\max} < f_{\mathrm{N}} = f_s/2$.</li>
+          <li><strong>נוסחת הקיפול:</strong> חשבו $r = f \bmod f_s \in [0, f_s)$. אם $r \le f_s/2$ אז $f_{\mathrm{alias}}=r$, ואם $r > f_s/2$ אז $f_{\mathrm{alias}} = f_s - r$.</li>
+          <li><strong>תדרים אפשריים למקור של פיק נצפה $p$:</strong> $f_{\mathrm{possible}} = |m f_s \pm p|$ ($m=0,1,2,\dots$).</li>
+        </ul>
+    <h3>זהויות טריגונומטריות חובה לפני דגימה (שאלה 3 בבחנים!)</h3>$$\cos\alpha\cos\beta = \frac{1}{2}[\cos(\alpha-\beta)+\cos(\alpha+\beta)], \quad \sin\alpha\cos\beta = \frac{1}{2}[\sin(\alpha+\beta)+\sin(\alpha-\beta)]$$
+          $$\cos^2\theta = \frac{1+\cos(2\theta)}{2}, \qquad \sin^2\theta = \frac{1-\cos(2\theta)}{2}$$
+    <h3>תכן מסנן Anti-Aliasing (הרצאה 5 שקפים 28–31)</h3><p>בהינתן תדר קיטוע $f_c$ ($-3\,\mathrm{dB}$), קצב הנחתה $B\;[\mathrm{dB/oct}]$ ותחום דינמי של הדוגם $A\;[\mathrm{dB}]$:</p>
+          $$f_{\mathrm{stop}} = f_c \cdot 2^{A/B} \approx f_c \cdot 10^{0.3A/B}$$
+          <p><strong>קונסרבטיבי:</strong> $f_s > 2f_{\mathrm{stop}}$. \quad <strong>ללא התחזות עד $f_c$:</strong> $f_s > f_{\mathrm{stop}} + f_c$.</p>
+    </section>
+    <section><h2>מודול 5: התמרת פורייה דיסקרטית (DFT), בינים וריפוד באפסים (הרצאה 6 + תרגול 3 (חדש לבוחן 2026!))</h2><p>מעבר מ-FT ל-DFT, מיפוי בינים $f_k = k\Delta f = k/T = k f_s/N$, ציר המראה בנייקוויסט ($k_{\mathrm{mirror}}=N-k$), ריפוד באפסים מול הקלטה ארוכה מול קצב דגימה, ומקרה הקצה $f_s=2f$.</p>
+    <h3>שתי מוסכמות ה-DFT בקורס</h3><ul>
+          <li><strong>הרצאה 6 (סטנדרטי / MATLAB):</strong> $X[k]=\sum_{n=0}^{N-1}x[n]e^{-j\frac{2\pi}{N}kn}$ (גובה פיק של $A\cos$: $NA/2$, פרסוול: $\sum|x[n]|^2=\frac{1}{N}\sum|X[k]|^2$).</li>
+          <li><strong>תרגול 3 (מנורמל):</strong> $X_{\mathrm{norm}}[k]=\frac{1}{N}\sum_{n=0}^{N-1}x[n]e^{-j\frac{2\pi}{N}kn}$ (גובה פיק של $A\cos$: $A/2$, זהה ל-$|c_k|$).</li>
+        </ul>
+    <h3>משולש הפרמטרים וציר המראה</h3>$$T = \frac{N}{f_s}, \qquad \Delta f = \frac{1}{T} = \frac{f_s}{N}, \qquad f_k = k\cdot\Delta f = \frac{k}{T}, \qquad k_{\mathrm{mirror}} = N - k$$
+          <p>מספר שלם של מחזורים בחלון ($m = f_0 T \in \mathbb{N}$) $\implies$ שני פיקים חדים בדיוק ב-$k=m$ וב-$k=N-m$.</p>
+    <h3>ריפוד באפסים מול הקלטה ארוכה מול קצב דגימה</h3><ul>
+          <li><strong>ריפוד באפסים ($N\to L$):</strong> $\Delta f_{\mathrm{pad}} = f_s/L$ (גרף חלק יותר), רזולוציה $1/T$ <strong>ללא שינוי</strong>, נייקוויסט $f_s/2$ <strong>ללא שינוי</strong>.</li>
+          <li><strong>הקלטה ארוכה ($T\to 2T$, אותו $f_s$):</strong> רזולוציה משתפרת פי 2 ($1/2T$), נייקוויסט <strong>ללא שינוי</strong>.</li>
+          <li><strong>דגימה מהירה ($f_s\to 2f_s$, אותו $T$):</strong> נייקוויסט גדל פי 2 (פותר התחזות!), רזולוציה $1/T$ <strong>ללא שינוי</strong>.</li>
+          <li><strong>מקרה קצה $f_s=2f$:</strong> ל-$\sin$: כל הדגימות $0 \implies X[k]\equiv 0$! ל-$\cos$: שני פיקים של $1/2$ מתמזגים לפיק $1$ ב-$k=N/2$.</li>
+        </ul>
+    </section>
+    <!-- STATIC-CONTENT-END -->
+  </div>
+
+  <!-- Local Vendored KaTeX JS -->
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/auto-render.min.js"></script>
+
+  <!-- Data Banks -->
+  <script src="data/curriculum.js"></script>
+  <script src="data/workflows.js"></script>
+  <script src="data/case-studies.js"></script>
+  <script src="data/questions.js"></script>
+  <script src="data/exam.js"></script>
+  <script src="data/lessons.js"></script>
+
+  <!-- Engines & Simulations -->
+  <script src="js/icons.js"></script>
+  <script src="js/mastery.js"></script>
+  <script src="js/sim-beats.js"></script>
+  <script src="js/sim-fourier-series.js"></script>
+  <script src="js/sim-windowing.js"></script>
+  <script src="js/sim-sampling-dft.js"></script>
+  <script src="js/quiz-engine.js"></script>
+  <script src="js/lesson-engine.js"></script>
+  <script src="js/exam-core.js"></script>
+  <script src="js/exam.js"></script>
+  <script src="js/exam-room.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

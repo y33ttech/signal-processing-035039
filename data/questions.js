@@ -1,0 +1,570 @@
+/* ==========================================================================
+   Practice Question Bank (035039 — Up to DFT, Archetypes T1–T8)
+   Types:
+     "mcq"          -> options[], correctIndex, optionNotes[]
+     "multi-select" -> options[], correctIndices[], optionNotes[]
+     "numeric"      -> correctAnswer, tolerance, unit, mistakes: [{value, msg}]
+     "multi"        -> parts: [{prompt, unit, correctAnswer, tolerance, mistakes, hint}]
+   All answers are verified independently by platform/tools/check-questions.js!
+   ========================================================================== */
+window.SP = window.SP || {};
+
+(function () {
+  const R = String.raw;
+
+  SP.difficultyLabel = { 1: "בסיסי", 2: "בינוני", 3: "ברמת בוחן" };
+
+  SP.questions = [
+    /* ===================== MODULE 1: SIGNALS & BEATS (T1) ===================== */
+    {
+      id: "sig-01", module: "signals", skill: "sig-gcd", arch: "T1", difficulty: 1, type: "numeric",
+      prompt: R`מהו תדר הבסיס $f_0$ (בהרץ) של האות $x(t) = \sin(2\pi\cdot 6t) + \cos(2\pi\cdot 9t) + \sin(2\pi\cdot 15t)$?`,
+      correctAnswer: 3, tolerance: 0.01, unit: "Hz",
+      mistakes: [
+        { value: 6, msg: R`$6$ אינו מחלק את $9$ ואת $15$. צריך את המחלק המשותף הגדול ביותר $\mathrm{GCD}(6,9,15)$!` },
+        { value: 1, msg: R`$1$ אכן מחלק את כולם, אבל תדר הבסיס הוא המחלק המשותף ה<strong>גדול ביותר</strong>: $\mathrm{GCD}(6,9,15)=3$.` }
+      ],
+      hint: R`חשבו $\mathrm{GCD}(6,9,15)$.`,
+      solutionSteps: [
+        R`התדרים הם שלמים: $6,\; 9,\; 15\,\mathrm{Hz}$ ($D=1$).`,
+        R`$\mathrm{GCD}(6,9,15) = 3 \implies f_0 = 3\,\mathrm{Hz}$ (וזמן המחזור $T_0 = \frac{1}{3}\,\mathrm{s}$).`
+      ]
+    },
+    {
+      id: "sig-02", module: "signals", skill: "sig-gcd", arch: "T1", difficulty: 2, type: "numeric",
+      prompt: R`מצאו את זמן המחזור הבסיסי $T_0$ (בשניות) של האות $x(t) = \cos(2\pi\cdot 1.5t) + \sin(2\pi\cdot 2.5t) + \cos(2\pi\cdot 4t)$.`,
+      correctAnswer: 2, tolerance: 0.01, unit: "s",
+      mistakes: [
+        { value: 0.5, msg: R`$0.5\,\mathrm{Hz}$ הוא <strong>תדר הבסיס $f_0$</strong>! השאלה ביקשה את זמן המחזור $T_0 = 1/f_0$.` }
+      ],
+      hint: R`כתבו את התדרים כשברים במכנה משותף $D=2$: $\frac{3}{2},\; \frac{5}{2},\; \frac{8}{2}$.`,
+      solutionSteps: [
+        R`במכנה משותף $D=2$: המונים הם $3, 5, 8$.`,
+        R`$\mathrm{GCD}(3,5,8)=1 \implies f_0 = \frac{1}{2}=0.5\,\mathrm{Hz} \implies T_0 = \frac{1}{0.5} = 2\,\mathrm{s}$.`
+      ]
+    },
+    {
+      id: "sig-03", module: "signals", skill: "sig-gcd", arch: "T1", difficulty: 1, type: "mcq",
+      prompt: R`מחברים סינוס בתדר $1.5\,\mathrm{Hz}$ עם כל אחד מהאותות הבאים (שאלת חזרה הרצאה 2). מתי <strong>לא</strong> נוצר אות מחזורי?`,
+      options: [R`קוסינוס בתדר $6\,\mathrm{Hz}$`, R`קוסינוס בתדר $3\,\mathrm{Hz}$`, R`סינוס בתדר $\pi\,\mathrm{Hz}$`, R`סינוס בתדר $1.55\,\mathrm{Hz}$`],
+      correctIndex: 2,
+      optionNotes: [
+        R`$6/1.5 = 4$ — יחס רציונלי, מחזורי ($f_0=1.5\,\mathrm{Hz}$).`,
+        R`$3/1.5 = 2$ — יחס רציונלי, מחזורי ($f_0=1.5\,\mathrm{Hz}$).`,
+        "",
+        R`$1.55/1.5 = 31/30$ — יחס רציונלי! מחזורי עם $f_0=0.05\,\mathrm{Hz}$ ($T_0=20\,\mathrm{s}$).`
+      ],
+      hint: R`אות הוא מחזורי רק אם יחס התדרים רציונלי.`,
+      solutionSteps: [
+        R`היחס $\pi / 1.5$ הוא <strong>אי-רציונלי</strong>, ולכן הסכום הוא כמעט-מחזורי ואינו מחזורי.`
+      ]
+    },
+    {
+      id: "sig-04", module: "signals", skill: "sig-beats", arch: "T1", difficulty: 2, type: "numeric",
+      prompt: R`נתון האות $x(t) = \cos(2\pi\cdot 6t) + \sin(2\pi\cdot 10t) + \cos(2\pi\cdot 15t)$ (תרגול 1). מהו <strong>קצב שיאי המעטפת</strong> (תדר הפעימות בהרץ) בין הרכיבים של $6\,\mathrm{Hz}$ ו-$10\,\mathrm{Hz}$?`,
+      correctAnswer: 4, tolerance: 0.01, unit: "Hz",
+      mistakes: [
+        { value: 2, msg: R`מלכודת קלאסית! $f_m = \frac{10-6}{2} = 2\,\mathrm{Hz}$ הוא תדר קוסינוס המעטפת, אך יש <strong>שני שיאים</strong> בכל מחזור מעטפת $\implies f_{\mathrm{beat}} = 2f_m = 4\,\mathrm{Hz}$!` },
+        { value: 8, msg: R`$8\,\mathrm{Hz}$ הוא תדר הנושא $f_c = \frac{6+10}{2}$, לא קצב הפעימה.` }
+      ],
+      hint: R`קצב שיאי המעטפת הוא $2f_m = |f_2 - f_1|$ (ההפרש המלא, לא חציו!).`,
+      solutionSteps: [
+        R`$f_m = \frac{10-6}{2}=2\,\mathrm{Hz}$, וקצב שיאי המעטפת הוא $2f_m = 10 - 6 = 4\,\mathrm{Hz}$ (פעימה כל $0.25\,\mathrm{s}$).`
+      ]
+    },
+    {
+      id: "sig-05", module: "signals", skill: "sig-beats", arch: "T1", difficulty: 2, type: "numeric",
+      prompt: R`מהי המשרעת הכוללת של האות $x(t) = \cos(2\pi\cdot 3t) + \sin(2\pi\cdot 3t + \frac{\pi}{3})$ (תרגול 1 תרגיל 2.7)? (דיוק של 2 ספרות אחרי הנקודה)`,
+      correctAnswer: Math.sqrt(2 + Math.sqrt(3)), tolerance: 0.02, unit: "",
+      mistakes: [
+        { value: 2, msg: R`אי אפשר לחבר $1+1=2$ כי קיימת פאזה שונה בין קוסינוס לסינוס מוסט!` },
+        { value: Math.SQRT2, msg: R`$\sqrt{1^2+1^2}=\sqrt{2}$ היה נכון עבור $\cos+\sin$ ללא הזזת $\pi/3$. צריך לפתוח $\sin(\alpha+\pi/3)$ קודם!` }
+      ],
+      hint: R`פתחו $\sin(2\pi\cdot 3t + \frac{\pi}{3}) = \frac{\sqrt{3}}{2}\cos(2\pi\cdot 3t) + \frac{1}{2}\sin(2\pi\cdot 3t)$, חברו מקדמים וחשבו $\sqrt{A^2+B^2}$.`,
+      solutionSteps: [
+        R`$x(t) = (1+\frac{\sqrt{3}}{2})\cos(2\pi\cdot 3t) + \frac{1}{2}\sin(2\pi\cdot 3t)$.`,
+        R`$R = \sqrt{(1+\frac{\sqrt{3}}{2})^2 + (\frac{1}{2})^2} = \sqrt{2+\sqrt{3}} \approx 1.932$.`
+      ]
+    },
+    {
+      id: "sig-06", module: "signals", skill: "sig-beats", arch: "T1", difficulty: 2, type: "mcq",
+      prompt: R`מפתחים טור פורייה של $\cos(2\pi\cdot 2.5t)$ על מקטע של <strong>1.1 מחזורים</strong> ($T'=0.44\,\mathrm{s}$) במקום מחזור שלם ($0.4\,\mathrm{s}$). מה מתרחש בספקטרום?`,
+      options: [
+        R`מופיעים רק שני פיקים נקיים ב-$\pm 2.5\,\mathrm{Hz}$ בגובה $0.5$`,
+        R`התדר $2.5\,\mathrm{Hz}$ נופל בין כפולות של $f'=2.273\,\mathrm{Hz}$, נוצרת קפיצה בקצוות ו<strong>זליגת תדרים</strong> להרבה הרמוניות שכנות`,
+        R`האות הופך לקבוע DC בלבד`,
+        R`כל המקדמים הזוגיים נשארים אפס ורק $c_1$ גדל ב-10%`
+      ],
+      correctIndex: 1,
+      optionNotes: [
+        R`זה קורה רק כשחותכים על <strong>מספר שלם</strong> של מחזורים!`,
+        "",
+        R`ממש לא — האות עדיין מתנדנד.`,
+        R`קפיצה מלאכותית בקצוות יוצרת הרמוניות רבות (זליגה), לא רק שינוי של 10% ב-$c_1$.`
+      ],
+      hint: R`טור פורייה משכפל את המקטע שגזרנו עד אינסוף. האם הקצוות מתחברים חלק ב-1.1 מחזורים?`,
+      solutionSteps: [
+        R`ב-$T'=0.44\,\mathrm{s}$ תדר הבסיס החדש הוא $f'=1/0.44\approx 2.273\,\mathrm{Hz}$, שאינו מחלק את $2.5\,\mathrm{Hz}$, ונוצרת אי-רציפות בשכפול $\implies$ זליגת תדרים.`
+      ]
+    },
+
+    /* ===================== MODULE 2: FOURIER SERIES (T2) ===================== */
+    {
+      id: "fs-01", module: "fs", skill: "fs-sym", arch: "T2", difficulty: 2, type: "numeric",
+      prompt: R`<strong>מלכודת מועד ב' שאלה 1:</strong> נתון גל מרובע במחזור $T=4$: $x(t)=+2$ ב-$0\le t<2$, ו-$x(t)=-2$ ב-$2\le t<4$. מהו ערך מקדם הפורייה <strong>הקוסינוסי</strong> $a_1$?`,
+      correctAnswer: 0, tolerance: 0.001, unit: "",
+      mistakes: [
+        { value: 8 / Math.PI, msg: R`נפלת במלכודת מועד ב'! $\frac{8}{\pi}\approx 2.546$ הוא מקדם ה<strong>סינוס $b_1$</strong>! האות הזה אי-זוגי ולכן <strong>כל מקדמי הקוסינוס $a_n=0$</strong>!` }
+      ],
+      hint: R`בדקו זוגיות/אי-זוגיות של $x(t)$ סביב $t=0$!`,
+      solutionSteps: [
+        R`בהרחבה מחזורית ל-$[-2,0)$ מתקבל $x(t)=-2=-x(-t)$, כלומר $x(t)$ <strong>אי-זוגי</strong>.`,
+        R`לכן $a_0=0$ ו-<strong>$a_n=0$ לכל $n\ge 1$</strong> (ובפרט $a_1=0$).`
+      ]
+    },
+    {
+      id: "fs-02", module: "fs", skill: "fs-calc", arch: "T2", difficulty: 2, type: "numeric",
+      prompt: R`<strong>מועד א' שאלה 1:</strong> לגל המרובע $x(t)=+3$ ב-$0\le t<1$ ו-$-3$ ב-$1\le t<2$ ($T=2$), מהו הערך המספרי של מקדם הסינוס $b_1$? (דיוק של 2 ספרות אחרי הנקודה)`,
+      correctAnswer: 12 / Math.PI, tolerance: 0.03, unit: "",
+      mistakes: [
+        { value: 6 / Math.PI, msg: R`שכחתם פקטור $2$ (חיברתם רק חצי מחזור בלי להכפיל ב-2)! עבור גל מרובע $\pm A$: $b_1 = \frac{4A}{\pi} = \frac{12}{\pi}$.` }
+      ],
+      hint: R`השתמשו בנוסחת גל מרובע אי-זוגי: $b_n = \frac{4A}{\pi n}$ לאי-זוגיים.`,
+      solutionSteps: [
+        R`$b_n = \frac{6}{n\pi}(1-(-1)^n) \implies b_1 = \frac{12}{\pi} \approx 3.82$.`
+      ]
+    },
+    {
+      id: "fs-03", module: "fs", skill: "fs-sym", arch: "T2", difficulty: 2, type: "mcq",
+      prompt: R`שאלת חזרה (הרצאה 2): אות מחזורי ריבועי בתדר $3\,\mathrm{Hz}$ (בעל ממוצע אפס) עובר דרך מסנן מעביר-נמוכים אידיאלי שמנחית כל תדר מעל $10\,\mathrm{Hz}$. כמה רכיבים בעלי אמפליטודה שונה מאפס יופיעו ביציאה?`,
+      options: [R`רכיב אחד ($3\,\mathrm{Hz}$)`, R`שני רכיבים ($3\,\mathrm{Hz}$ ו-$9\,\mathrm{Hz}$)`, R`שלושה רכיבים ($3, 6, 9\,\mathrm{Hz}$)`, R`אינסוף רכיבים`],
+      correctIndex: 1,
+      optionNotes: [
+        R`שכחתם את ההרמוניה השלישית ב-$3\times 3 = 9\,\mathrm{Hz} < 10\,\mathrm{Hz}$!`,
+        "",
+        R`לגל ריבועי סימטרי יש רק <strong>הרמוניות אי-זוגיות</strong> — ההרמוניה השנייה ($6\,\mathrm{Hz}$) שווה לאפס!`,
+        R`המסנן האידיאלי חותך כל תדר מעל $10\,\mathrm{Hz}$.`
+      ],
+      hint: R`אילו הרמוניות שונות מאפס בגל ריבועי ($f_0=3\,\mathrm{Hz}$)?`,
+      solutionSteps: [
+        R`ההרמוניות הלא-מתאפסות הן אי-זוגיות בלבד: $3,\; 9,\; 15,\; 21,\dots\,\mathrm{Hz}$.`,
+        R`מתחת ל-$10\,\mathrm{Hz}$ שורדים בדיוק <strong>שני רכיבים</strong>: $3\,\mathrm{Hz}$ ו-$9\,\mathrm{Hz}$.`
+      ]
+    },
+    {
+      id: "fs-04", module: "fs", skill: "fs-calc", arch: "T2", difficulty: 3, type: "multi",
+      prompt: R`<strong>שאלת הכנה Q2:</strong> נתון האות המחזורי $x(t)=3t$ ב-$-1<t<1$ עם $x(t+2)=x(t)$.`,
+      parts: [
+        { prompt: R`(א) מהו ערך $a_2$?`, unit: "", correctAnswer: 0, tolerance: 0.001,
+          mistakes: [{ value: 1, msg: R`$x(t)=3t$ היא פונקציה אי-זוגית $\implies$ כל $a_n=0$!` }],
+          hint: R`בדקו האם $x(-t)=-x(t)$.` },
+        { prompt: R`(ב) מהו ערך $b_1$? (דיוק 0.02)`, unit: "", correctAnswer: 6 / Math.PI, tolerance: 0.02,
+          mistakes: [{ value: -6 / Math.PI, msg: R`שימו לב לסימן: $b_n = -\frac{6(-1)^n}{n\pi}$, ול-$n=1$ יוצא $-\frac{6(-1)}{\pi} = +\frac{6}{\pi}$!` }],
+          hint: R`$b_n = -\frac{6(-1)^n}{n\pi}$.` },
+        { prompt: R`(ג) מהי האנרגיה הכוללת במחזור אחד $E_T$?`, unit: "", correctAnswer: 6, tolerance: 0.02,
+          mistakes: [{ value: 3, msg: R`$3$ הוא ההספק הממוצע $P = E_T / T$! כאן ביקשו את האנרגיה במחזור $E_T = \int_{-1}^{1} 9t^2\,dt = 6$.` }],
+          hint: R`$E_T = \int_{-1}^{1} |3t|^2\,dt$.` }
+      ],
+      hint: R`נצלו אי-זוגיות ואינטגרציה בחלקים.`,
+      solutionSteps: [
+        R`אי-זוגי $\implies a_n=0$.`,
+        R`$b_n = -\frac{6(-1)^n}{n\pi} \implies b_1 = \frac{6}{\pi}\approx 1.91$.`,
+        R`$E_T = \int_{-1}^1 9t^2\,dt = 6$ (והספק ממוצע $P=6/2=3$).`
+      ]
+    },
+    {
+      id: "fs-05", module: "fs", skill: "fs-calc", arch: "T2", difficulty: 3, type: "numeric",
+      prompt: R`<strong>שאלת הכנה Q1:</strong> עבור $T=4$, $x(t)=t$ ב-$(-2,0)$ ו-$2-t$ ב-$(0,2)$, מהו ההספק הממוצע $P$ (בעזרת פרסוול / אינטגרל בזמן)? (דיוק 0.02)`,
+      correctAnswer: 4 / 3, tolerance: 0.02, unit: "",
+      mistakes: [
+        { value: 16 / 3, msg: R`$\frac{16}{3}$ היא האנרגיה במחזור $E_T$ — אל תשכחו לחלק ב-$T=4$ כדי לקבל הספק ממוצע!` }
+      ],
+      hint: R`חשבו $P = \frac{1}{4}\left[\int_{-2}^0 t^2\,dt + \int_0^2 (2-t)^2\,dt\right]$.`,
+      solutionSteps: [
+        R`כל אחד מהאינטגרלים שווה $\frac{8}{3}$, סה"כ $E_T = \frac{16}{3}$.`,
+        R`חלוקה ב-$T=4$: $P = \frac{4}{3} \approx 1.333$.`
+      ]
+    },
+    {
+      id: "fs-06", module: "fs", skill: "fs-sym", arch: "T2", difficulty: 2, type: "mcq",
+      prompt: R`איזה גל ריבועי מחזורי (ממוצע אפס) <strong>אינו</strong> מכיל אות סינוס בתדר $9\,\mathrm{Hz}$? (הרצאה 2 שקף 14)`,
+      options: [R`זמן מחזור $T=3\,\mathrm{s}$`, R`זמן מחזור $T=1\,\mathrm{s}$`, R`זמן מחזור $T=0.5\,\mathrm{s}$`, R`זמן מחזור $T=\frac{1}{3}\,\mathrm{s}$`],
+      correctIndex: 2,
+      optionNotes: [
+        R`$f_0=1/3\,\mathrm{Hz}$, הרמוניה 27 (אי-זוגית!) היא $27/3=9\,\mathrm{Hz}$.`,
+        R`$f_0=1\,\mathrm{Hz}$, הרמוניה 9 (אי-זוגית!) היא $9\,\mathrm{Hz}$.`,
+        "",
+        R`$f_0=3\,\mathrm{Hz}$, הרמוניה 3 (אי-זוגית!) היא $9\,\mathrm{Hz}$.`
+      ],
+      hint: R`בדקו לאיזה $T$ המספר $n = 9\cdot T$ אינו מספר שלם אי-זוגי.`,
+      solutionSteps: [
+        R`עבור $T=0.5\,\mathrm{s}$ ($f_0=2\,\mathrm{Hz}$), ההרמוניות האי-זוגיות הן $2, 6, 10, 14,\dots\,\mathrm{Hz}$ — $9\,\mathrm{Hz}$ לא מופיע כלל!`
+      ]
+    },
+
+    /* ===================== MODULE 3: FT, COMBS & WINDOWS (T3–T4) ===================== */
+    {
+      id: "ft-01", module: "ft", skill: "ft-pairs", arch: "T3", difficulty: 2, type: "numeric",
+      prompt: R`<strong>מועד א' שאלה 2(ב):</strong> נתון $x(t) = e^{-4t}u(t) - e^{-6t}u(t) + 5\delta(t-2)$. מהו הערך של $X(0)$? (דיוק 0.02)`,
+      correctAnswer: 61 / 12, tolerance: 0.02, unit: "",
+      mistakes: [
+        { value: 1 / 12, msg: R`שכחתם את ההלם $5\delta(t-2)$! ב-$f=0$ מתקיים $5 e^{-j4\pi\cdot 0} = 5\cdot 1 = 5$.` }
+      ],
+      hint: R`הציבו $f=0$ ב-$X(f) = \frac{1}{4+j2\pi f} - \frac{1}{6+j2\pi f} + 5e^{-j4\pi f}$.`,
+      solutionSteps: [
+        R`$X(0) = \frac{1}{4} - \frac{1}{6} + 5 = \frac{61}{12} \approx 5.083$.`
+      ]
+    },
+    {
+      id: "ft-02", module: "ft", skill: "ft-pairs", arch: "T3", difficulty: 2, type: "numeric",
+      prompt: R`<strong>מועד ב' שאלה 2(ב):</strong> נתון $x(t) = 3e^{-2t}u(t) - 2e^{-5t}u(t) + 4\delta(t-1)$. מהו $X(0)$?`,
+      correctAnswer: 5.1, tolerance: 0.01, unit: "",
+      mistakes: [
+        { value: 1.1, msg: R`שכחתם להוסיף $+4$ מ-$4\delta(t-1)$!` },
+        { value: 5.9, msg: R`שימו לב למינוס לפני $2e^{-5t}u(t)$: $1.5 - 0.4 + 4 = 5.1$.` }
+      ],
+      hint: R`$X(0) = \frac{3}{2} - \frac{2}{5} + 4$.`,
+      solutionSteps: [
+        R`$X(0) = 1.5 - 0.4 + 4 = 5.1$.`
+      ]
+    },
+    {
+      id: "ft-03", module: "ft", skill: "ft-pairs", arch: "T3", difficulty: 1, type: "mcq",
+      prompt: R`איזה משפט <strong>לא נכון</strong> לגבי התמרת פורייה? (הרצאה 3 שקף 30)`,
+      options: [
+        R`התמרת פורייה של אות קבוע היא פונקציית דלתא`,
+        R`התמרת פורייה של מסרק הלמים היא מסרק הלמים`,
+        R`התמרת פורייה של קוסינוס היא סינוס`,
+        R`התמרת פורייה של סינוס וקוסינוס נבדלות רק בפאזה`
+      ],
+      correctIndex: 2,
+      optionNotes: [
+        R`נכון! $1 \leftrightarrow \delta(f)$.`,
+        R`נכון! מסרק בזמן $\leftrightarrow$ מסרק בתדר.`,
+        "",
+        R`נכון! לשניהם שני הלמים בגודל $1/2$ ב-$\pm f_0$, רק בפאזה $\mp 90^\circ$.`
+      ],
+      hint: R`מהי התמרת פורייה של $\cos(2\pi f_0 t)$?`,
+      solutionSteps: [
+        R`התמרת פורייה של $\cos(2\pi f_0 t)$ היא זוג הלמים $\frac{1}{2}[\delta(f-f_0)+\delta(f+f_0)]$, ולא סינוס!`
+      ]
+    },
+    {
+      id: "ft-04", module: "ft", skill: "ft-window", arch: "T4", difficulty: 2, type: "multi",
+      prompt: R`<strong>תרגול 2 (רכבת פולסים):</strong> פולס מלבני ממורכז בגובה $2$ ורוחב $B=0.2\,\mathrm{s}$ חוזר כל $T=1\,\mathrm{s}$. כעת מאריכים את המחזור ל-$T=2\,\mathrm{s}$ (אותו $B=0.2\,\mathrm{s}$).`,
+      parts: [
+        { prompt: R`(א) מהו מרווח הקווים החדש בתדר $f_0$?`, unit: "Hz", correctAnswer: 0.5, tolerance: 0.01,
+          mistakes: [{ value: 2, msg: R`$f_0 = 1/T = 1/2 = 0.5\,\mathrm{Hz}$, לא $2$!` }],
+          hint: R`$f_0 = 1/T$.` },
+        { prompt: R`(ב) מהו המקדם החדש $c_0$?`, unit: "", correctAnswer: 0.2, tolerance: 0.01,
+          mistakes: [{ value: 0.4, msg: R`$0.4$ היה עבור $T=1\,\mathrm{s}$. כשהמחזור מוכפל ל-$T=2$, הממוצע $c_0 = AB/T$ קטן פי 2!` }],
+          hint: R`$c_0 = \frac{AB}{T}$.` },
+        { prompt: R`(ג) באיזה תדר חיובי ראשון (בהרץ) מעטפת ה-$\mathrm{sinc}$ מתאפסת?`, unit: "Hz", correctAnswer: 5, tolerance: 0.01,
+          mistakes: [{ value: 2.5, msg: R`אפסי ה-$\mathrm{sinc}$ נקבעים <strong>רק מרוחב הפולס $B$</strong> ($1/B = 5\,\mathrm{Hz}$) ולא זזים כשמשנים $T$!` },
+                     { value: 10, msg: R`$k=10$ הוא <strong>מספר הקו</strong>, אבל התדר בהרץ הוא $10 \times 0.5 = 5\,\mathrm{Hz}$!` }],
+          hint: R`$f_{\mathrm{zero}} = 1/B$.` }
+      ],
+      hint: R`$B$ קובע את אפסי ה-$\mathrm{sinc}$, ו-$T$ קובע את מרווח הקווים והגובה.`,
+      solutionSteps: [
+        R`$f_0 = 1/2 = 0.5\,\mathrm{Hz}$, $c_0 = \frac{2\cdot 0.2}{2} = 0.2$, והאפס הראשון נשאר ב-$1/0.2 = 5\,\mathrm{Hz}$ (קו $k=10$).`
+      ]
+    },
+    {
+      id: "ft-05", module: "ft", skill: "ft-window", arch: "T4", difficulty: 2, type: "numeric",
+      prompt: R`<strong>תרגול 2 (כפל בחלון):</strong> מוסיפים ל-$\cos(2\pi\cdot 5t)$ קוסינוס שני שווה-אמפליטודה בתדר $5.8\,\mathrm{Hz}$. מהו אורך החלון המלבני הקצר ביותר $T_{\min}$ (בשניות) שבו רוחב הפיק המרכזי של ה-$\mathrm{sinc}$ ($2/T$) שווה למרווח ביניהם?`,
+      correctAnswer: 2.5, tolerance: 0.02, unit: "s",
+      mistakes: [
+        { value: 1.25, msg: R`חישבתם $1/0.8=1.25$! רוחב הפיק המרכזי מאפס לאפס הוא <strong>$2/T$</strong> (לא $1/T$), ולכן $T_{\min} = 2/0.8 = 2.5\,\mathrm{s}$!` }
+      ],
+      hint: R`פתרו $\frac{2}{T} = 5.8 - 5.0$.`,
+      solutionSteps: [
+        R`המרווח הוא $0.8\,\mathrm{Hz}$. מהתנאי $\frac{2}{T} = 0.8 \implies T_{\min} = \frac{2}{0.8} = 2.5\,\mathrm{s}$.`
+      ]
+    },
+    {
+      id: "ft-06", module: "ft", skill: "ft-window", arch: "T4", difficulty: 2, type: "numeric",
+      prompt: R`נתון מסרק הלמים בזמן $\sum_{n=-\infty}^{\infty}\delta(t - 0.05 n)$ (תרגול 2 סעיף 1.5). מהו גובה כל הלם במסרק שמתקבל בתדר?`,
+      correctAnswer: 20, tolerance: 0.01, unit: "",
+      mistakes: [
+        { value: 0.05, msg: R`בתדר המקדם הוא $1/T_s = 1/0.05 = 20$, לא $T_s$!` }
+      ],
+      hint: R`$\sum\delta(t-nT_s) \leftrightarrow \frac{1}{T_s}\sum\delta(f-k/T_s)$.`,
+      solutionSteps: [
+        R`אותו גודל $1/T_s = 1/0.05 = 20$ קובע גם את המרווח ($20\,\mathrm{Hz}$) וגם את הגובה ($20$).`
+      ]
+    },
+    {
+      id: "ft-07", module: "ft", skill: "ft-window", arch: "T4", difficulty: 2, type: "multi-select",
+      prompt: R`שאלת חזרה (הרצאה 3 שקף 7): מגדילים את הרוחב $d$ של אות מלבני טרנזיינטי (באותו גובה $A$). אילו משפטים נכונים לגבי $X(f) = Ad\,\mathrm{sinc}(df)$? (בחרו את <strong>כל</strong> הנכונים)`,
+      options: [
+        R`האמפליטודה ב-$f=0$ גדלה`,
+        R`הרוחב של הפיק המרכזי גדל`,
+        R`הרוחב של הפיק המרכזי קטן`,
+        R`התדר הראשון שבו האמפליטודה מתאפסת קטן`
+      ],
+      correctIndices: [0, 2, 3],
+      optionNotes: [
+        "",
+        R`הפוך! רוחב הפיק המרכזי הוא $2/d$, ולכן כשהרוחב $d$ גדל הוא <strong>קטן</strong> (דואליות זמן–תדר!).`,
+        "",
+        ""
+      ],
+      hint: R`בדקו $X(0)=Ad$, רוחב פיק מרכזי $2/d$, ואפס ראשון $1/d$.`,
+      solutionSteps: [
+        R`כש-$d$ גדל: $X(0)=Ad$ גדל, ואילו $2/d$ ו-$1/d$ קטנים $\implies$ תשובות א', ג', ד'.`
+      ]
+    },
+
+    /* ===================== MODULE 4: SAMPLING & ALIASING (T5–T6) ===================== */
+    {
+      id: "samp-01", module: "sampling", skill: "samp-fold", arch: "T5", difficulty: 2, type: "multi",
+      prompt: R`<strong>מועד א' שאלה 3(א–ג):</strong> נתון $x(t) = \cos(2\pi\cdot 1900t)\cos(2\pi\cdot 500t)$.`,
+      parts: [
+        { prompt: R`(א) מהו התדר הגבוה יותר באות לפני הדגימה?`, unit: "Hz", correctAnswer: 2400, tolerance: 1,
+          mistakes: [{ value: 1900, msg: R`חובה לפרק מכפלת קוסינוסים! $\cos(1900)\cos(500)$ נותן תדרים $1900-500=1400$ ו-$1900+500=2400\,\mathrm{Hz}$!` }],
+          hint: R`$\cos\alpha\cos\beta = \frac{1}{2}[\cos(\alpha-\beta)+\cos(\alpha+\beta)]$.` },
+        { prompt: R`(ב) ב-$f_s = 3000\,\mathrm{Hz}$, מהו תדר הקיפול של התדר המתקפל?`, unit: "Hz", correctAnswer: 600, tolerance: 1,
+          mistakes: [{ value: 1400, msg: R`$1400 < 1500$ אינו מתקפל! רק $2400 > 1500$ מתקפל אל $|3000-2400|=600\,\mathrm{Hz}$.` }],
+          hint: R`$f_{\mathrm{N}}=1500\,\mathrm{Hz}$, קפלו את $2400\,\mathrm{Hz}$.` },
+        { prompt: R`(ג) ב-$f_s = 3200\,\mathrm{Hz}$, מהו תדר הקיפול החדש?`, unit: "Hz", correctAnswer: 800, tolerance: 1,
+          mistakes: [{ value: 0, msg: R`$f_{\mathrm{N}}=1600\,\mathrm{Hz}$, לכן $2400 > 1600$ עדיין מתקפל אל $3200-2400=800\,\mathrm{Hz}$!` }],
+          hint: R`חשבו $|3200 - 2400|$.` }
+      ],
+      hint: R`פרקו קודם מכפלה לסכום, ואז השוו כל תדר ל-$f_s/2$.`,
+      solutionSteps: [
+        R`תדרים לפני דגימה: $1400\,\mathrm{Hz}$ ו-$2400\,\mathrm{Hz}$.`,
+        R`ב-$3000\,\mathrm{Hz}$: $2400 \to 600\,\mathrm{Hz}$. ב-$3200\,\mathrm{Hz}$: $2400 \to 800\,\mathrm{Hz}$.`
+      ]
+    },
+    {
+      id: "samp-02", module: "sampling", skill: "samp-fold", arch: "T5", difficulty: 3, type: "multi",
+      prompt: R`<strong>מועד ב' שאלה 3(א–ג):</strong> נתון $x(t) = \sin(2\pi\cdot 1200t)\cos^2(2\pi\cdot 400t)$.`,
+      parts: [
+        { prompt: R`(א) מהו התדר המקסימלי באות לפני הדגימה?`, unit: "Hz", correctAnswer: 2000, tolerance: 1,
+          mistakes: [{ value: 1600, msg: R`שימו לב לריבוע! $\cos^2(400) = \frac{1+\cos(800)}{2}$, ולכן התדרים הם $1200$ ו-$1200\pm 800 \implies 400, 1200, 2000\,\mathrm{Hz}$!` }],
+          hint: R`המירו קודם $\cos^2(2\pi\cdot 400t) = \frac{1+\cos(2\pi\cdot 800t)}{2}$.` },
+        { prompt: R`(ב) ב-$f_s = 2500\,\mathrm{Hz}$, לאיזה תדר מתקפל הרכיב המתקפל?`, unit: "Hz", correctAnswer: 500, tolerance: 1,
+          mistakes: [{ value: 1250, msg: R`$1250$ הוא תדר נייקוויסט. קפלו את $2000$: $|2500-2000|=500\,\mathrm{Hz}$.` }],
+          hint: R`$|2500 - 2000|$.` },
+        { prompt: R`(ג) ב-$f_s = 3200\,\mathrm{Hz}$, לאיזה תדר מתקפל $2000\,\mathrm{Hz}$?`, unit: "Hz", correctAnswer: 1200, tolerance: 1,
+          mistakes: [{ value: 2000, msg: R`$f_{\mathrm{N}}=1600 < 2000$, לכן עדיין יש קיפול אל $3200-2000=1200\,\mathrm{Hz}$ (מתנגש ברכיב הקיים)!` }],
+          hint: R`$|3200 - 2000|$.` }
+      ],
+      hint: R`השתמשו בהורדת חזקה ואז במכפלה לסכום.`,
+      solutionSteps: [
+        R`תדרים: $400,\; 1200,\; 2000\,\mathrm{Hz}$.`,
+        R`ב-$2500\,\mathrm{Hz}$: $2000\to 500\,\mathrm{Hz}$. ב-$3200\,\mathrm{Hz}$: $2000\to 1200\,\mathrm{Hz}$ (התנגשות!).`
+      ]
+    },
+    {
+      id: "samp-03", module: "sampling", skill: "samp-fold", arch: "T8", difficulty: 2, type: "multi-select",
+      prompt: R`<strong>מועד א' שאלה 3(ד):</strong> בחרו את <strong>כל</strong> הטענות הנכונות לגבי קיפול ספקטרלי (Aliasing):`,
+      options: [
+        R`קיפול ספקטרלי יכול לגרום לשני אותות שונים לחלוטין בתחום הזמן להיראות זהים לאחר דגימה.`,
+        R`מסנן Anti-Aliasing נועד למנוע תדרים מעל $f_s$ מלהיכנס לדגימה ולכן מבטל קיפול.`,
+        R`כל עוד כל תדרי האות קטנים מ-$f_s$, לא יתרחש קיפול ספקטרלי.`,
+        R`קיפול ספקטרלי מתרחש כאשר תדרי האות גדולים מ-$f_s/2$, ולכן גם אם $f_s$ גדול מתדרי האות עדיין עלול להתרחש קיפול.`
+      ],
+      correctIndices: [0, 3],
+      optionNotes: [
+        "",
+        R`טעות קלאסית! המסנן צריך לחסום מעל <strong>$f_s/2$</strong>, לא מעל $f_s$!`,
+        R`טעות! נדרש קטן מ-<strong>$f_s/2$</strong>, לא מ-$f_s$.`,
+        ""
+      ],
+      hint: R`שימו לב להבדל הקריטי בין $f_s$ לבין $f_s/2$!`,
+      solutionSteps: [
+        R`רק טענות 1 ו-4 נכונות. טענות 2 ו-3 החליפו בטעות את תדר נייקוויסט $f_s/2$ ב-$f_s$.`
+      ]
+    },
+    {
+      id: "samp-04", module: "sampling", skill: "samp-fold", arch: "T5", difficulty: 2, type: "numeric",
+      prompt: R`<strong>שאלת הכנה Q5:</strong> באות $x(t)=\sin(300\pi t)+0.6\sin(800\pi t)+0.4\sin(1400\pi t)$ הנדגם ב-$f_s=400\,\mathrm{Hz}$, לאיזה תדר מתקפל האיבר השלישי $\sin(1400\pi t)$?`,
+      correctAnswer: 100, tolerance: 0.5, unit: "Hz",
+      mistakes: [
+        { value: 200, msg: R`בדקתם $1400$ בלי לחלק ב-$2\pi$! התדר האנלוגי של $\sin(1400\pi t)$ הוא $f = \frac{1400\pi}{2\pi} = 700\,\mathrm{Hz}$!` }
+      ],
+      hint: R`ראשית חלקו ב-$2\pi$: $f_3 = 700\,\mathrm{Hz}$. כעת מצאו $r = 700 \bmod 400 = 300 > 200$.`,
+      solutionSteps: [
+        R`$f_3 = 700\,\mathrm{Hz}$. שארית מודולו $400$: $r = 300 > 200 \implies f_{\mathrm{alias}} = 400 - 300 = 100\,\mathrm{Hz}$.`
+      ]
+    },
+    {
+      id: "samp-05", module: "sampling", skill: "samp-aa", arch: "T6", difficulty: 2, type: "multi-select",
+      prompt: R`שאלת חזרה (הרצאה 5 שקף 22): דוגמים אות בקצב $f_s = 50\,\mathrm{Hz}$ וקיבלו פיק בתדר $18\,\mathrm{Hz}$. אילו תדרים אפשריים לאות המקורי? (בחרו את <strong>כל</strong> הנכונים)`,
+      options: [R`$18\,\mathrm{Hz}$`, R`$32\,\mathrm{Hz}$`, R`$50\,\mathrm{Hz}$`, R`$68\,\mathrm{Hz}$`, R`$82\,\mathrm{Hz}$`],
+      correctIndices: [0, 1, 3, 4],
+      optionNotes: [
+        "", "", R`$50\,\mathrm{Hz}$ הוא כפולה של $f_s$ ומתקפל ל-$0\,\mathrm{Hz}$, לא ל-$18\,\mathrm{Hz}$!`, "", ""
+      ],
+      hint: R`בדקו את הנוסחה $f_{\mathrm{possible}} = |50m \pm 18|$.`,
+      solutionSteps: [
+        R`$m=0 \Rightarrow 18$; $m=1 \Rightarrow 50-18=32,\; 50+18=68$; $m=2 \Rightarrow 100-18=82\,\mathrm{Hz}$. כולם מלבד $50\,\mathrm{Hz}$!`
+      ]
+    },
+    {
+      id: "samp-06", module: "sampling", skill: "samp-aa", arch: "T6", difficulty: 3, type: "numeric",
+      prompt: R`<strong>שאלת הכנה Q7:</strong> פסי האות הם $80\text{--}120\,\mathrm{Hz}$ ו-$260\text{--}330\,\mathrm{Hz}$. פס רעש הוא $400\text{--}600\,\mathrm{Hz}$, וקצב הדגימה $f_s = 500\,\mathrm{Hz}$. מהו רוחב פס החפיפה (בהרץ) בין הרעש המקופל לאות הרצוי?`,
+      correctAnswer: 20, tolerance: 0.5, unit: "Hz",
+      mistakes: [
+        { value: 0, msg: R`פיצלתם את $[400,600]$ בנקודת הקיפול $500$? $[400,500]\to [0,100]$ ו-$[500,600]\to [0,100]$, שחופף ל-$[80,120]$ ב-$[80,100]$!` }
+      ],
+      hint: R`פצלו את $[400,600]$ ב-$500\,\mathrm{Hz}$ וקפלו כל תת-קטע אל $[0,250]$.`,
+      solutionSteps: [
+        R`פס הרעש מתקפל כולו ל-$[0,100]\,\mathrm{Hz}$.`,
+        R`חיתוך עם $[80,120]\,\mathrm{Hz}$ נותן $[80,100]\,\mathrm{Hz} \implies$ רוחב $20\,\mathrm{Hz}$ (פס האות השני מתקפל ל-$[170,240]$ ללא חפיפה).`
+      ]
+    },
+    {
+      id: "samp-07", module: "sampling", skill: "samp-aa", arch: "T6", difficulty: 3, type: "multi",
+      prompt: R`<strong>תכן Anti-Aliasing (הרצאה 5):</strong> מסנן עם $f_c = 100\,\mathrm{Hz}$ וקצב הנחתה $B = 60\,\mathrm{dB/octave}$ מחובר לדוגם עם תחום דינמי $A = 90\,\mathrm{dB}$.`,
+      parts: [
+        { prompt: R`(א) מהו תדר החסימה $f_{\mathrm{stop}}$? (דיוק 1 Hz)`, unit: "Hz", correctAnswer: 100 * Math.pow(2, 1.5), tolerance: 1.5,
+          mistakes: [{ value: 200, msg: R`$A/B = 90/60 = 1.5$, לכן $f_{\mathrm{stop}} = 100\cdot 2^{1.5} \approx 282.8\,\mathrm{Hz}$!` }],
+          hint: R`$f_{\mathrm{stop}} = f_c\cdot 2^{A/B}$.` },
+        { prompt: R`(ב) מהו קצב הדגימה המינימלי למניעת התחזות עד $f_c$ ($f_{\mathrm{stop}} + f_c$)? (דיוק 1 Hz)`, unit: "Hz", correctAnswer: 100 * (1 + Math.pow(2, 1.5)), tolerance: 1.5,
+          mistakes: [{ value: 200 * Math.pow(2, 1.5), msg: R`זהו הקריטריון הקונסרבטיבי $2f_{\mathrm{stop}} \approx 565.7\,\mathrm{Hz}$! כאן ביקשו ללא התחזות עד $f_c$: $f_{\mathrm{stop}} + f_c$.` }],
+          hint: R`$f_s > f_{\mathrm{stop}} + f_c$.` }
+      ],
+      hint: R`חשבו $2^{90/60} = 2^{1.5} = 2\sqrt{2} \approx 2.828$.`,
+      solutionSteps: [
+        R`$f_{\mathrm{stop}} = 100\cdot 2^{1.5} \approx 282.8\,\mathrm{Hz}$.`,
+        R`ללא התחזות עד $f_c$: $f_s > 282.8 + 100 = 382.8\,\mathrm{Hz}$ (קונסרבטיבי: $565.7\,\mathrm{Hz}$).`
+      ]
+    },
+
+    /* ===================== MODULE 5: DFT & ZERO-PADDING (T7–T8) ===================== */
+    {
+      id: "dft-01", module: "dft", skill: "dft-bins", arch: "T7", difficulty: 1, type: "numeric",
+      prompt: R`<strong>תרגול 3:</strong> נמדדו $N=100$ דגימות בקצב $f_s = 100\,\mathrm{Hz}$. מופיע פיק בבין $k = 15$. באיזה בין $k_{\mathrm{mirror}}$ מופיע בן הזוג הסימטרי שלו?`,
+      correctAnswer: 85, tolerance: 0.1, unit: "",
+      mistakes: [
+        { value: 35, msg: R`המלכודת הקלאסית מתרגול 3! ציר המראה הוא $k_{\mathrm{N}}=50$. המרחק של $15$ שמאלה הוא $35$, ולכן ההשתקפות ימינה היא $50+35 = 85 = N-k$ (ולא $35$!).` }
+      ],
+      hint: R`$k_{\mathrm{mirror}} = N - k$.`,
+      solutionSteps: [
+        R`$k_{\mathrm{mirror}} = 100 - 15 = 85$ (תואם לתדר השלילי $-15\,\mathrm{Hz}$ המוסט ב-$100\,\mathrm{Hz}$).`
+      ]
+    },
+    {
+      id: "dft-02", module: "dft", skill: "dft-bins", arch: "T7", difficulty: 1, type: "mcq",
+      prompt: R`שאלת חזרה (הרצאה 6 שקף 30): דוגמים $N=100$ נקודות בחלון שמכיל בדיוק $5$ מחזורים של אות סינוס. באילו בינים $k$ יופיעו פיקים ב-DFT?`,
+      options: [R`$k = 5$ ו-$k = 45$`, R`$k = 10$ ו-$k = 90$`, R`$k = 5$ ו-$k = 95$`, R`$k = 10$ ו-$k = 40$`],
+      correctIndex: 2,
+      optionNotes: [
+        R`$45 = 50-5$ — שוכח לקפוץ לצד ימין של המראה ($N-k = 95$)!`,
+        R`בחלון יש $5$ מחזורים, לא $10$.`,
+        "",
+        R`לא נכון — הפיק ב-$k=5$ והמראה ב-$100-5=95$.`
+      ],
+      hint: R`מספר המחזורים השלם בחלון הוא בדיוק אינדקס הבין $k$!`,
+      solutionSteps: [
+        R`$5$ מחזורים בחלון $\implies k=5$, ובן הזוג הסימטרי $k_{\mathrm{mirror}} = 100-5 = 95$.`
+      ]
+    },
+    {
+      id: "dft-03", module: "dft", skill: "dft-pad", arch: "T7", difficulty: 2, type: "multi",
+      prompt: R`<strong>תרגול 3 (ריפוד באפסים מול הקלטה ארוכה):</strong> אותו אות ($15\,\mathrm{Hz}$, $f_s = 100\,\mathrm{Hz}$, במקור $N=100, T=1\,\mathrm{s}$).`,
+      parts: [
+        { prompt: R`(א) מרפדים באפסים מ-$100$ ל-$L=400$ דגימות. באיזה בין $k$ (החיובי) יושב כעת הפיק?`, unit: "", correctAnswer: 60, tolerance: 0.1,
+          mistakes: [{ value: 15, msg: R`$\Delta f_{\mathrm{pad}} = 100/400 = 0.25\,\mathrm{Hz}$, ולכן $k = 15 / 0.25 = 60$!` }],
+          hint: R`חשבו $\Delta f_{\mathrm{pad}} = f_s/L$ ואז $k = f/\Delta f_{\mathrm{pad}}$.` },
+        { prompt: R`(ב) במקום ריפוד, מקליטים משך $T=2\,\mathrm{s}$ באותו $f_s=100\,\mathrm{Hz}$ ($N=200$). באיזה בין $k$ יושב הפיק?`, unit: "", correctAnswer: 30, tolerance: 0.1,
+          mistakes: [{ value: 15, msg: R`$\Delta f = 1/2 = 0.5\,\mathrm{Hz}$, ולכן $k = f\cdot T = 15\cdot 2 = 30$!` }],
+          hint: R`$k = f\cdot T$.` },
+        { prompt: R`(ג) בהקלטה הארוכה ($T=2\,\mathrm{s}, f_s=100\,\mathrm{Hz}$), מהו תדר נייקוויסט $f_{\mathrm{N}}$ החדש?`, unit: "Hz", correctAnswer: 50, tolerance: 0.1,
+          mistakes: [{ value: 100, msg: R`תדר נייקוויסט תלוי <strong>רק ב-$f_s$</strong>! הוא נשאר $50\,\mathrm{Hz}$ ולכן הקלטה ארוכה לא פותרת התחזות!` }],
+          hint: R`האם $f_s$ השתנה?` }
+      ],
+      hint: R`זכרו את מטריצת 3×5: ריפוד משנה רק את הרשת; $T$ משנה רזולוציה; רק $f_s$ משנה את נייקוויסט!`,
+      solutionSteps: [
+        R`ריפוד ל-$400$: $\Delta f_{\mathrm{pad}}=0.25\,\mathrm{Hz} \implies k=60$ (מראה $340$).`,
+        R`הקלטה $T=2\,\mathrm{s}$: $\Delta f=0.5\,\mathrm{Hz} \implies k=30$ (מראה $170$), ו-$f_{\mathrm{N}}$ נשאר $50\,\mathrm{Hz}$.`
+      ]
+    },
+    {
+      id: "dft-04", module: "dft", skill: "dft-pad", arch: "T8", difficulty: 2, type: "mcq",
+      prompt: R`שאלת חזרה (הרצאה 6 שקף 8): איזה משפט <strong>אינו נכון</strong> לגבי ה-DFT?`,
+      options: [
+        R`ה-DFT הוא מחזורי בתדר בגלל הדגימה בזמן`,
+        R`ה-DFT כולל אותו מספר נקודות כמו מספר הדגימות בזמן`,
+        R`ה-DFT הוא בדיד בתדר בגלל שהאות המקורי בזמן הוא בדיד`,
+        R`מרווח הדגימה בתדר של ה-DFT (ללא ריפוד) נקבע מהרזולוציה בתדר ($1/T$)`
+      ],
+      correctIndex: 2,
+      optionNotes: [
+        R`נכון! דגימה בזמן $\iff$ מחזוריות בתדר.`,
+        R`נכון! $N$ דגימות בזמן $\to N$ בינים בתדר.`,
+        "",
+        R`נכון! $\Delta f = 1/T$.`
+      ],
+      hint: R`זכרו את עיקרון הזהב ה-4: דואליות בדידות $\iff$ מחזוריות.`,
+      solutionSteps: [
+        R`משפט ג' שגוי: ה-DFT הוא <strong>בדיד בתדר</strong> בגלל אורך המקטע הסופי (מחזוריות מרומזת בזמן), בעוד בדידות בזמן גוררת <strong>מחזוריות בתדר</strong>!`
+      ]
+    },
+    {
+      id: "dft-05", module: "dft", skill: "dft-pad", arch: "T8", difficulty: 2, type: "mcq",
+      prompt: R`שאלת חזרה (הרצאה 6 שקף 24): מה מאפשר ריפוד באפסים (\en{Zero-Padding})?`,
+      options: [
+        R`להתמודד עם התחזויות (Aliasing)`,
+        R`להגדיל את כושר ההבחנה (הרזולוציה) בתדר`,
+        R`לקבל התמרה חלקה יותר בתדר (אינטרפולציה של רשת הבינים)`,
+        R`להגדיל את תחום התדרים (נייקוויסט) של ההתמרה`
+      ],
+      correctIndex: 2,
+      optionNotes: [
+        R`לא! התחזות נפתרת רק ע"י הגדלת $f_s$ או מסנן Anti-Aliasing לפני הדגימה.`,
+        R`לא! כושר ההבחנה תלוי רק באורך ההקלטה האמיתי $T$.`,
+        "",
+        R`לא! תחום התדרים נקבע רק מ-$f_s$.`
+      ],
+      hint: R`הוספת אפסים בסוף ההקלטה אינה מוסיפה שום מידע חדש על האות.`,
+      solutionSteps: [
+        R`ריפוד באפסים רק צופף את רשת התדרים ומציג התמרה <strong>חלקה יותר</strong> (אינטרפולציה).`
+      ]
+    },
+    {
+      id: "dft-06", module: "dft", skill: "dft-pad", arch: "T7", difficulty: 2, type: "mcq",
+      prompt: R`<strong>תרגול 3 סעיף 1.5.3:</strong> דוגמים את האות $x(t) = \sin(2\pi\cdot 85t)$ בקצב $f_s = 170\,\mathrm{Hz}$ בדיוק ($f_s = 2f$). מה מתקבל בדגימות וב-DFT?`,
+      options: [
+        R`כל הדגימות שוות ל-$0$, וה-DFT כולו אפס זהותית ($X[k]\equiv 0$)`,
+        R`מתקבל פיק יחיד בגובה $1$ ב-$k=85$`,
+        R`מתקבלים שני פיקים בגובה $0.5$ ב-$k=15$ ו-$k=85$`,
+        R`מתקבל אות קבוע $x[n]=1$ ולכן פיק ב-$k=0$`
+      ],
+      correctIndex: 0,
+      optionNotes: [
+        "",
+        R`זה קורה עבור <strong>קוסינוס</strong> $\cos(2\pi\cdot 85t)$, לא עבור סינוס!`,
+        R`זה קורה ב-$f_s=100\,\mathrm{Hz}$, לא ב-$170\,\mathrm{Hz}$.`,
+        R`ב-$t_n=n/170$ מקבלים $\sin(\pi n)=0$, לא $1$!`
+      ],
+      hint: R`הציבו $t_n = n/170$ בתוך $\sin(2\pi\cdot 85 t_n)$.`,
+      solutionSteps: [
+        R`$x[n] = \sin(2\pi\cdot 85 \cdot n/170) = \sin(\pi n) = 0$ לכל $n \implies X[k]\equiv 0$. זו ההוכחה למה חייב אי-שוויון <strong>חזק</strong> $f_s > 2f_{\max}$!`
+      ]
+    },
+    {
+      id: "dft-07", module: "dft", skill: "dft-bins", arch: "T7", difficulty: 2, type: "mcq",
+      prompt: R`שאלת חזרה (הרצאה 6 שקף 12): מכפילים פי 2 את מספר הדגימות $N$ בתוך <strong>מקטע באורך קבוע $T$</strong> (כלומר $f_s \to 2f_s$). איזה משפט <strong>אינו</strong> נכון?`,
+      options: [
+        R`מספר הנקודות ביציאה מה-DFT גדל פי 2`,
+        R`המרווח בין הדגימות בתדר ($\Delta f$) קטן פי 2`,
+        R`התדר המקסימלי שלא יגרום להתחזויות ($f_{\mathrm{N}}$) גדל פי 2`,
+        R`התדר המקסימלי שבו ה-DFT מחושב ($f_s$) גדל פי 2`
+      ],
+      correctIndex: 1,
+      optionNotes: [
+        R`נכון — $N \to 2N$.`,
+        "",
+        R`נכון — $f_{\mathrm{N}} = f_s/2$ גדל פי 2!`,
+        R`נכון — תחום ה-DFT הוא $[0, f_s)$ שגדל פי 2.`
+      ],
+      hint: R`בדקו את הנוסחה $\Delta f = 1/T$: האם $T$ השתנה?`,
+      solutionSteps: [
+        R`כיוון ש-$T$ נשאר קבוע, $\Delta f = 1/T = \frac{2f_s}{2N}$ <strong>אינו משתנה כלל</strong>! לכן משפט ב' אינו נכון.`
+      ]
+    }
+  ];
+})();
