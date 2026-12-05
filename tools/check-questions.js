@@ -38,9 +38,11 @@ ctx.window = ctx;
 vm.createContext(ctx);
 for (const f of [
   "js/math-core.js",
+  "js/plot-engine.js",
   "data/curriculum.js",
   "data/workflows.js",
   "data/case-studies.js",
+  "data/solution-graphs.js",
   "data/questions.js",
   "data/exam.js",
   "data/lessons.js",
@@ -49,7 +51,7 @@ for (const f of [
 ]) {
   vm.runInContext(read(f), ctx, { filename: f });
 }
-const { modules, skills, workflows, concepts, caseStudies, questions, exams, mockExams, lessons, examCore, search } = ctx.window.SP;
+const { modules, skills, workflows, concepts, caseStudies, graphicalSolutions, questions, exams, mockExams, lessons, examCore, search } = ctx.window.SP;
 
 // 4. Independent math verification of EVERY numeric & multi-part question
 const expected = {
@@ -79,7 +81,9 @@ const expected = {
   "dft-11": 84,
   "dft-12": [300, 3],
   "samp-08": 0.25,
-  "sig-07": 6
+  "sig-07": 6,
+  "graph-01": 4,
+  "graph-06": 20
 };
 
 const skillIds = new Set(skills.map((s) => s.id));
@@ -171,6 +175,9 @@ if (!Array.isArray(concepts) || concepts.length < 20) {
 if (!Array.isArray(mockExams) || mockExams.length < 3) {
   fail("mockExams", `Expected >= 3 symbolic mock exams, got ${mockExams ? mockExams.length : 0}`);
 }
+if (!Array.isArray(graphicalSolutions) || graphicalSolutions.length < 16) {
+  fail("graphicalSolutions", `Expected >= 16 structured graphical solutions, got ${graphicalSolutions ? graphicalSolutions.length : 0}`);
+}
 const searchBenchmarks = [
   ["bn", (r) => /b_n|פורייה|סדרה|טור/.test(r.title + " " + r.snippet)],
   ["אי זוגי", (r) => /אי-זוגי|זוגי|a_n/.test(r.title + " " + r.snippet)],
@@ -197,7 +204,7 @@ if (errors > 0) {
 }
 console.log(`ALL CHECKS PASSED!`);
 console.log(`- Zero external network URLs across HTML/CSS/JS/data (100% Airplane Mode safe)`);
-console.log(`- ${modules.length} modules, ${workflows.length} working flows, ${concepts.length} concept cards, ${caseStudies.length} case studies`);
+console.log(`- ${modules.length} modules, ${workflows.length} working flows, ${concepts.length} concept cards, ${caseStudies.length} case studies, ${graphicalSolutions.length} graphical solutions`);
 console.log(`- ${questions.length} questions verified independently (zero trap collisions)`);
 console.log(`- ${lessons.length} guided lessons & ${challengeCount} simulation challenges verified (init fails, solution passes)`);
 console.log(`- ${exams.length} timed drills + ${mockExams.length} unseen symbolic mock exams verified`);

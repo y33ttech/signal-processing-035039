@@ -554,22 +554,115 @@ delta, 5, 2</textarea>
     }
   }
 
+  /* ======================= 7-PART GRAPHICAL SOLUTION CARD ======================= */
+  function renderGraphicalCard(item, mode) {
+    const isQuick = mode === "quick";
+    return `
+      <article class="sol-card" data-sol-id="${item.id}" data-group="${item.group}">
+        <div class="card-header" style="margin-bottom:8px">
+          <div>
+            <h3 style="margin:0 0 4px">${item.title}</h3>
+            <span class="src-badge">${item.source}</span>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <span class="tag arch">${item.arch}</span>
+            <span class="tag ${item.priority === "P0" ? "bad" : "blue"}">${item.priority}</span>
+          </div>
+        </div>
+
+        <div class="sol-section-label">1. נוסח השאלה</div>
+        <div class="sp-box def" style="margin-top:0">${item.question}</div>
+
+        ${isQuick ? `
+          <div class="sol-section-label">תשובה מהירה (שליפה בבוחן)</div>
+          <div class="sp-box check" style="margin-top:0">${item.quickAnswer}</div>
+          <div style="margin-top:6px">
+            <button type="button" class="btn sm primary" data-expand-sol="${item.id}">הצג פתרון מלא + גרפים אינטראקטיביים</button>
+          </div>
+        ` : `
+          <div class="sol-section-label">2. המחשה גרפית, גרף הפתרון וחקירה אינטראקטיבית</div>
+          <div class="sp-fig-mount" data-fig-for="${item.id}"></div>
+
+          <div class="sol-section-label">3. דרך הפתרון (זיהוי סימטריה ואסטרטגיה)</div>
+          <div class="sp-box flow" style="margin-top:0">${item.strategy}</div>
+
+          <div class="sol-section-label">4. פתרון מלא צעד-אחר-שלב</div>
+          <div class="sp-box example" style="margin-top:0">${item.derivation}</div>
+
+          ${item.extraFigure ? `
+            <div class="sol-section-label">5. השוואות גרפיות צד-לצד (חובה ל-DFT!)</div>
+            <div class="sp-fig-mount" data-extra-fig-for="${item.id}"></div>
+          ` : ""}
+
+          <div class="sol-section-label">טעויות נפוצות ומלכודות בוחן</div>
+          <div class="sp-box trap" style="margin-top:0">${item.mistakes}</div>
+        `}
+      </article>`;
+  }
+
+  function mountAllFigures(root) {
+    if (!SP.plot || !SP.graphicalSolutions) return;
+    const byId = Object.fromEntries(SP.graphicalSolutions.map((x) => [x.id, x]));
+    root.querySelectorAll("[data-fig-for]").forEach((el) => {
+      const item = byId[el.dataset.figFor];
+      if (item && item.figure) SP.plot.mountFigure(el, item.figure);
+    });
+    root.querySelectorAll("[data-extra-fig-for]").forEach((el) => {
+      const item = byId[el.dataset.extraFigFor];
+      if (item && item.extraFigure) SP.plot.mountFigure(el, item.extraFigure);
+    });
+  }
+
   /* ======================= SELF-CONTAINED TOPIC WORKSPACE ======================= */
+  let pastMode = "full";
+  let pastGroup = "all";
+
   function renderTopicWorkspace(topicId) {
     if (topicId === "calculators") {
       return `<h2>${SP.icon.calc(20)} ארגז מחשבונים הנדסיים (עם דרך פתרון מלאה)</h2>` + calcHtml("all");
     }
     if (topicId === "past-exams") {
-      return `<h2>בחנים משנה שעברה ושאלות הכנה — פתרונות מלאים</h2>` +
-        SP.solvedExams.map((ex) => `
-          <details class="sp-acc" open>
-            <summary><span>${ex.title}</span><span class="tag blue">${ex.tag}</span></summary>
-            ${ex.items.map((it) => `
-              <div class="sp-box example">
-                <div style="margin-bottom:6px">${it.q}</div>
-                <div style="border-top:1px solid var(--border);padding-top:6px"><strong>פתרון:</strong> ${it.a}</div>
-              </div>`).join("")}
-          </details>`).join("");
+      const list = SP.graphicalSolutions || [];
+      const filtered = pastGroup === "all" ? list : list.filter((x) => x.group === pastGroup);
+      return `
+        <div class="card" style="margin-bottom:12px">
+          <h2 style="margin-bottom:6px">בחנים משנה שעברה, שאלות הכנה ותרגול DFT — פתרונות גרפיים מלאים (${list.length} שאלות)</h2>
+          <p style="color:var(--text-dim);margin:0">כל שאלה בנויה במבנה 7 שלבים: נוסח מקורי, גרף אינטראקטיבי מחובר ל-<code>math-core.js</code>, אסטרטגיה, פתרון מלא, ומלכודות נפוצות.</p>
+        </div>
+        <div class="sol-mode-bar">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn sm ${pastGroup === "all" ? "primary" : ""}" data-pg="all">הכל (${list.length})</button>
+            <button type="button" class="btn sm ${pastGroup === "moed-a" ? "primary" : ""}" data-pg="moed-a">מועד א' (Q1–Q3)</button>
+            <button type="button" class="btn sm ${pastGroup === "moed-b" ? "primary" : ""}" data-pg="moed-b">מועד ב' (Q1–Q3)</button>
+            <button type="button" class="btn sm ${pastGroup === "prep" ? "primary" : ""}" data-pg="prep">שאלות הכנה (Q1–Q7)</button>
+            <button type="button" class="btn sm ${pastGroup === "dft-tut" ? "primary" : ""}" data-pg="dft-tut">תרגול DFT · AA · חלונות</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn sm ${pastMode === "full" ? "primary" : ""}" data-pm="full">פתרון מלא וגרפים</button>
+            <button type="button" class="btn sm ${pastMode === "quick" ? "primary" : ""}" data-pm="quick">תשובה מהירה</button>
+          </div>
+        </div>
+        <div id="past-sol-list">${filtered.map((it) => renderGraphicalCard(it, pastMode)).join("")}</div>`;
+    }
+    if (topicId === "graph-atlas") {
+      const list = SP.graphicalSolutions || [];
+      return `
+        <div class="card" style="margin-bottom:12px">
+          <h2 style="margin-bottom:6px">אטלס גרפים ונוסחאות אינטראקטיבי (${list.length} תרשימים הנדסיים)</h2>
+          <p style="color:var(--text-dim);margin:0 0 10px">כל הגרפים מבוססי SVG מקומי (חד, ניתן להגדלה ולהדפסה, 100% אופליין). סננו לפי נושא או מילת מפתח:</p>
+          <input type="search" id="atlas-filter" class="er-search-input" style="padding:9px 14px;font-size:0.95rem" placeholder="סננו אטלס (למשל: קונבולוציה, מועד ב, רעש, DFT, שן מסור, גיבס, נייקוויסט)...">
+        </div>
+        <div id="atlas-list">
+          ${list.map((it) => `
+            <div class="sol-card atlas-item" data-atlas-text="${(it.title + " " + it.source + " " + it.arch + " " + it.topicId).toLowerCase()}">
+              <div class="card-header" style="margin-bottom:8px">
+                <div><strong>${it.title}</strong> <span class="src-badge">${it.source}</span></div>
+                <button type="button" class="btn sm" data-jump-sol="${it.id}">לפתרון המלא</button>
+              </div>
+              <div class="sp-box check" style="margin:0 0 8px;padding:8px 11px;font-size:0.9rem">${it.quickAnswer}</div>
+              <div class="sp-fig-mount" data-fig-for="${it.id}"></div>
+            </div>`).join("")}
+        </div>`;
     }
     if (topicId === "concepts") {
       return `
@@ -699,8 +792,9 @@ delta, 5, 2</textarea>
       </div>
       <div class="sp-box check"><div class="sp-box-title">בדיקת שפיות ב-5 שניות</div>${wf.sanityCheck}</div>
 
-      <!-- 5. Comparable Solved Example & Case Studies -->
+      <!-- 5. Comparable Graphical Solved Questions from Past Quizzes & Prep -->
       <div class="sp-box example"><div class="sp-box-title">דוגמה פתורה ממועדי עבר (${wf.anchors})</div>${wf.miniExample}</div>
+      ${(SP.graphicalSolutions || []).filter((g) => g.topicId === topic.id).map((g) => renderGraphicalCard(g, "full")).join("")}
       ${cases.map((cs) => `
         <details class="sp-acc">
           <summary><span>מקרה בוחן: ${cs.title}</span><span class="tag">${cs.source}</span></summary>
@@ -754,7 +848,8 @@ delta, 5, 2</textarea>
       <!-- Past Quizzes & References Shelf -->
       <div class="exam-shelf" id="er-shelf">
         <strong style="align-self:center;font-size:0.88rem;color:var(--text-dim);margin-left:4px">שליפה מהירה:</strong>
-        <button type="button" class="btn sm ${active === "past-exams" ? "primary" : ""}" data-topic="past-exams">מועד א' + מועד ב' + שאלות הכנה (פתורים)</button>
+        <button type="button" class="btn sm ${active === "past-exams" ? "primary" : ""}" data-topic="past-exams">בחנים ושאלות הכנה — פתרונות גרפיים (${(SP.graphicalSolutions || []).length})</button>
+        <button type="button" class="btn sm ${active === "graph-atlas" ? "primary" : ""}" data-topic="graph-atlas">אטלס גרפים אינטראקטיבי</button>
         <button type="button" class="btn sm ${active === "concepts" ? "primary" : ""}" data-topic="concepts">אנציקלופדיית אמת/שקר (${SP.concepts.length})</button>
         <button type="button" class="btn sm ${active === "pdfs" ? "primary" : ""}" data-topic="pdfs">כל חוברות ה-PDF</button>
       </div>
@@ -764,7 +859,7 @@ delta, 5, 2</textarea>
     const body = root.querySelector("#er-body");
     const searchEl = root.querySelector("#er-search");
 
-    function showTopic(id) {
+    function showTopic(id, scrollSolId) {
       active = id;
       searchEl.value = "";
       root.querySelectorAll("[data-topic]").forEach((b) => {
@@ -774,7 +869,51 @@ delta, 5, 2</textarea>
       });
       body.innerHTML = renderTopicWorkspace(active);
       wireCalculators(body);
+      mountAllFigures(body);
+
+      // Wire past-exams mode & group filters
+      body.querySelectorAll("[data-pg]").forEach((b) => {
+        b.addEventListener("click", () => { pastGroup = b.dataset.pg; showTopic("past-exams"); });
+      });
+      body.querySelectorAll("[data-pm]").forEach((b) => {
+        b.addEventListener("click", () => { pastMode = b.dataset.pm; showTopic("past-exams"); });
+      });
+      body.querySelectorAll("[data-expand-sol]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const idToOpen = b.dataset.expandSol;
+          const item = (SP.graphicalSolutions || []).find((x) => x.id === idToOpen);
+          if (!item) return;
+          const art = b.closest(".sol-card");
+          art.outerHTML = renderGraphicalCard(item, "full");
+          const fresh = body.querySelector(`[data-sol-id="${idToOpen}"]`);
+          mountAllFigures(fresh);
+          SP.renderMath(fresh);
+        });
+      });
+
+      // Wire Graph Atlas filter & jump-to-solution buttons
+      const af = body.querySelector("#atlas-filter");
+      if (af) {
+        af.addEventListener("input", () => {
+          const q = af.value.trim().toLowerCase();
+          body.querySelectorAll(".atlas-item").forEach((el) => {
+            el.style.display = (!q || el.dataset.atlasText.includes(q) || el.innerText.toLowerCase().includes(q)) ? "" : "none";
+          });
+        });
+      }
+      body.querySelectorAll("[data-jump-sol]").forEach((b) => {
+        b.addEventListener("click", () => {
+          pastGroup = "all";
+          pastMode = "full";
+          showTopic("past-exams", b.dataset.jumpSol);
+        });
+      });
+
       SP.renderMath(body);
+      if (scrollSolId) {
+        const target = body.querySelector(`[data-sol-id="${scrollSolId}"]`);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     }
 
     function showSearch(q) {

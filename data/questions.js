@@ -733,6 +733,123 @@ window.SP = window.SP || {};
       solutionSteps: [
         R`$X(0) = \int_{-\infty}^{\infty} x(t)\,dt = \frac{3}{2} = 1.5$, בעוד $x(0^+)=3$.`
       ]
+    },
+    /* ===================== 6 NEW GRAPH INTERPRETATION & SKETCHING QUESTIONS ===================== */
+    {
+      id: "graph-01", module: "dft", skill: "dft-bins", arch: "T7", difficulty: 2, type: "numeric",
+      prompt: R`<strong>קריאת גרף DFT (תרגול 3):</strong> בגרף שלפניכם מוצג DFT מנורמל ($1/N$) של קוסינוס $A\cos(2\pi f_0 t)$ שנדגם ב-$f_s=100\,\mathrm{Hz}$ למשך $N=100$ דגימות. לפי גובה הפיקים ב-$k=15, 85$ בגרף, מהי האמפליטודה $A$ של הקוסינוס המקורי?`,
+      figure: { type: "dft-static", f: 15, fs: 100, N: 100, L: 100, A: 4, wave: "cos", normMode: "norm-N", title: "DFT מנורמל (1/N) של קוסינוס — קראו את גובה הפיקים!", height: 195 },
+      correctAnswer: 4, tolerance: 0.05, unit: "",
+      mistakes: [
+        { value: 2, msg: R`גובה כל פיק בודד הוא $A/2 = 2$, ולכן האמפליטודה של הקוסינוס היא $A = 2\times 2 = \mathbf{4}$!` }
+      ],
+      hint: R`ב-DFT מנורמל $1/N$, קוסינוס $A\cos$ מתחלק לשני פיקים שווים בגובה $A/2$.`,
+      solutionSteps: [
+        R`מהגרף קוראים $|C[15]| = |C[85]| = 2$.`,
+        R`מכיוון ש-$A/2 = 2 \implies A = \mathbf{4}$.`
+      ]
+    },
+    {
+      id: "graph-02", module: "dft", skill: "dft-pad", arch: "T7", difficulty: 2, type: "mcq",
+      prompt: R`<strong>זיהוי זליגה מגרף DFT:</strong> הסתכלו בגרף ה-DFT הממשי שלמטה ($f_s=100\,\mathrm{Hz},\; N=100$). מדוע מופיעים "זנבות" סביב $k=15$ ו-$k=85$ במקום שני עמודים נקיים בלבד?`,
+      figure: { type: "dft-static", f: 15.3, fs: 100, N: 100, L: 100, A: 1, wave: "cos", normMode: "norm-N", title: "גרף DFT עם זליגה ספקטרלית — זהו את הסיבה!", height: 195 },
+      options: [
+        R`כי תדר האות גבוה מתדר נייקוויסט ($f > f_s/2$)`,
+        R`כי התדר אינו כפולה שלמה של $\Delta f = 1/T$ (מספר לא שלם של מחזורים בחלון ההקלטה $\implies$ זליגה ספקטרלית)`,
+        R`כי שכחו לבצע ריפוד באפסים (Zero-Padding)`,
+        R`כי האות מרוכב ולא ממשי`
+      ],
+      correctIndex: 1,
+      optionNotes: [
+        R`הפיק סביב $k=15$ הוא מתחת לנייקוויסט ($k=50$).`,
+        "",
+        R`ריפוד באפסים אינו מעלים זליגה ספקטרלית!`,
+        R`הספקטרום סימטרי ($k=15$ ו-$k=85$), כלומר האות ממשי.`
+      ],
+      hint: R`בדקו האם התדר נופל על רשת הבינים $k\cdot f_s/N$ או בין שני בינים.`,
+      solutionSteps: [
+        R`כאן $f = 15.3\,\mathrm{Hz}$ נותן $k_{\mathrm{th}}=15.3$ (לא שלם!), ולכן נוצרת זליגה ספקטרלית לבינים שכנים.`
+      ]
+    },
+    {
+      id: "graph-03", module: "sampling", skill: "samp-fold", arch: "T5", difficulty: 3, type: "mcq",
+      prompt: R`<strong>קריאת גרף קיפול עם סימן (Prep Q5):</strong> נתון האות $x(t)=\sin(300\pi t)+0.6\sin(800\pi t)+0.4\sin(1400\pi t)$ שנדגם ב-$f_s=400\,\mathrm{Hz}$. מה מראה גרף הספקטרום הדגום לגבי הרכיב $0.6\sin(800\pi t)$ ($400\,\mathrm{Hz}$)?`,
+      figure: { type: "aliasing-signed", samplingRates: [400], ylabel: "מקדם סינוס מכוון (±)", components: [{ amp: 1.0, wave: "sin", f: 150, phaseDeg: 0 }, { amp: 0.6, wave: "sin", f: 400, phaseDeg: 0 }, { amp: 0.4, wave: "sin", f: 700, phaseDeg: 0 }] },
+      options: [
+        R`הוא מופיע כ-DC בגובה $+0.6$`,
+        R`הוא נעלם לחלוטין (אמפליטודה $0$) כי $0.6\sin(2\pi n)=0$ לכל $n$ שלם!`,
+        R`הוא מתנגש עם הרכיב של $150\,\mathrm{Hz}$`,
+        R`הוא מתקפל ל-$200\,\mathrm{Hz}$ בסימן הפוך`
+      ],
+      correctIndex: 1,
+      optionNotes: [
+        R`זה היה קורה רק לקוסינוס ($\cos(2\pi n)=1$), לא לסינוס!`,
+        "",
+        R`אין התנגשות ב-$150\,\mathrm{Hz}$.`,
+        R`$400 \bmod 400 = 0\,\mathrm{Hz}$, לא $200\,\mathrm{Hz}$.`
+      ],
+      hint: R`הציבו $t_n = n/400$ ב-$0.6\sin(800\pi t_n) = 0.6\sin(2\pi n)$.`,
+      solutionSteps: [
+        R`עבור סינוס ב-$f=f_s$: $0.6\sin(2\pi n) \equiv 0$, והרכיב נעלם לחלוטין!`
+      ]
+    },
+    {
+      id: "graph-04", module: "ft", skill: "ft-window", arch: "T4", difficulty: 2, type: "mcq",
+      prompt: R`<strong>שרטוט וזיהוי צורת קונבולוציה (Prep Q3):</strong> עבור $x(t)=u(t)-u(t-1)$ ו-$h(t)=e^{-2t}u(t)$, באיזו נקודת זמן $t$ מתקבל המקסימום של $y(t)=(x*h)(t)$, והאם $y(t)$ רציפה?`,
+      figure: { type: "convolution", a: 2, B: 1, defaultT: 1.0 },
+      options: [
+        R`שיא ב-$t=0$ עם קפיצה חדה (אי-רציפות)`,
+        R`שיא ב-$t=1\,\mathrm{s}$ (גובה $\frac{1-e^{-2}}{2}\approx 0.432$), והפונקציה רציפה בכל $\mathbb{R}$`,
+        R`שיא ב-$t=2\,\mathrm{s}$ ודעיכה לינארית`,
+        R`המוצא קבוע לכל $t\ge 1$`
+      ],
+      correctIndex: 1,
+      optionNotes: [
+        R`ב-$t=0$ מתקבל $y(0)=0$!`,
+        "",
+        R`אחרי $t=1$ המוצא דועך אקספוננציאלית $e^{-2(t-1)}$, לא לינארית.`,
+        R`החפיפה נשארת באורך 1 אך הערך האקספוננציאלי דועך ל-0.`
+      ],
+      hint: R`הסתכלו בגרף המוצא $y(t)$: היכן מסתיימת העלייה ומתחילה הדעיכה?`,
+      solutionSteps: [
+        R`ב-$0\le t\le 1$ המוצא עולה ל-$y(1)=\frac{1-e^{-2}}{2}\approx 0.432$, ומ-$t\ge 1$ דועך אקספוננציאלית. קונבולוציה של פונקציות חסומות תמיד רציפה.`
+      ]
+    },
+    {
+      id: "graph-05", module: "fs", skill: "fs-sym", arch: "T2", difficulty: 2, type: "mcq",
+      prompt: R`<strong>זיהוי סימטריה מספקטרום הרמוניות:</strong> הסתכלו בגרף הספקטרום של אות שן המסור (Prep Q2). מדוע מופיעות גם הרמוניות זוגיות ($b_2, b_4, b_6 \ne 0$) למרות שהאות אי-זוגי ($a_n=0$)?`,
+      figure: { type: "fourier-series", kind: "ramp-odd", T: 2, A: 3, ymax: 4.0, defaultHarmonics: 4, spectrumMode: "bn", waveTitle: "שן מסור x(t)=3t", specTitle: "ספקטרום bₙ — גם זוגיים קיימים!" },
+      options: [
+        R`כי כל אות אי-זוגי מכיל תמיד רק הרמוניות זוגיות`,
+        R`כי האות אי-זוגי ($a_n=0$), אך <strong>אין</strong> לו אנטי-סימטריית חצי-מחזור $x(t+T/2)=-x(t)$!`,
+        R`כי טעינו ב-DC ($a_0 \ne 0$)`,
+        R`כי חריגת גיבס יוצרת הרמוניות זוגיות`
+      ],
+      correctIndex: 1,
+      optionNotes: [
+        R`לא נכון — בגל מרובע אי-זוגי כל ההרמוניות הזוגיות הן $0$.`,
+        "",
+        R`הממוצע כאן הוא $0$ ($a_0=0$).`,
+        R`גיבס היא תופעת התכנסות של הטור, לא יצירת הרמוניות חדשות.`
+      ],
+      hint: R`בדקו אם $x(t+1) = -x(t)$ עבור $x(t)=3t$ על $(-1,1)$.`,
+      solutionSteps: [
+        R`אי-זוגיות מאפסת את $a_n$, אך רק אנטי-סימטריית חצי-מחזור $x(t+T/2)=-x(t)$ מאפסת הרמוניות זוגיות.`
+      ]
+    },
+    {
+      id: "graph-06", module: "sampling", skill: "samp-fold", arch: "T6", difficulty: 2, type: "numeric",
+      prompt: R`<strong>קריאת דיאגרמת חפיפת פסי תדר (Prep Q7):</strong> לפי דיאגרמת תפוסת הפסים שלמטה ($f_s=500\,\mathrm{Hz}$), מהו רוחב תחום החפיפה (בהרץ) בין פסי האות לבין פס הרעש המקופל?`,
+      figure: { type: "band-folding", fs: 500, signalBands: [[80, 120], [260, 330]], noiseBands: [[400, 600]] },
+      correctAnswer: 20, tolerance: 0.1, unit: "Hz",
+      mistakes: [
+        { value: 100, msg: R`$[0,100]\,\mathrm{Hz}$ הוא פס הרעש המקופל כולו — החפיפה עם פס האות $[80,120]$ היא רק $[80,100]$, כלומר $20\,\mathrm{Hz}$!` },
+        { value: 40, msg: R`$40\,\mathrm{Hz}$ הוא רוחב פס האות $[80,120]$ כולו — רק $[80,100]$ חופף לרעש!` }
+      ],
+      hint: R`קראו את רוחב האזור האדום המקווקו בגרף השני: $[80, 100]\,\mathrm{Hz}$.`,
+      solutionSteps: [
+        R`החפיפה בגרף השני היא $[80, 120] \cap [0, 100] = [80, 100]\,\mathrm{Hz} \implies$ רוחב $20\,\mathrm{Hz}$.`
+      ]
     }
   ];
 })();

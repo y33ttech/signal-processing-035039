@@ -91,6 +91,42 @@ def main():
         concept_cnt = page.locator("#er-body .sp-box").count()
         check(concept_cnt == 24, f"Concepts Encyclopedia renders all 24 True/False cards (got {concept_cnt})")
 
+        # Open Past Quizzes & Prep Graphical Solutions & verify all 16 cards + SVGs + interactive controls
+        page.click("#er-shelf button[data-topic='past-exams']")
+        page.wait_for_timeout(500)
+        sol_cards = page.locator("#er-body article.sol-card").count()
+        svg_cnt = page.locator("#er-body svg.sp-svg").count()
+        check(sol_cards == 16, f"Past Quizzes & Prep renders all 16 7-part graphical solutions (got {sol_cards})")
+        check(svg_cnt >= 35, f"Graphical solutions render local engineering SVG figures ({svg_cnt} SVGs)")
+
+        # Verify Prep Q5 vanishing sine & separated Q6/Q7 cards exist
+        past_txt = page.locator("#er-body").inner_text()
+        check("0.6" in past_txt and "נעלם" in past_txt, "Prep Q5 explicitly documents vanishing 400 Hz sine (0.6 sin(2pi n)=0)")
+        check(page.locator("[data-sol-id='prep-q6']").count() == 1 and page.locator("[data-sol-id='prep-q7']").count() == 1, "Prep Q6 and Prep Q7 are cleanly separated into distinct solution cards")
+
+        # Test interactive DFT zero-padding L=400 inside tut3-dft graphical solution -> k=60, k=340
+        page.locator("[data-sol-id='tut3-dft'] button[data-dl='400']").click()
+        page.wait_for_timeout(200)
+        tut_txt = page.locator("[data-sol-id='tut3-dft']").inner_text()
+        check("k = 60" in tut_txt and "k = 340" in tut_txt, "Interactive DFT Tutorial zero-padding L=400 updates peaks to k=60 & mirror k=340")
+
+        # Test Quick Answer vs Full Graphical Derivation mode toggle
+        page.click("button[data-pm='quick']")
+        page.wait_for_timeout(250)
+        check(page.locator("#er-body svg.sp-svg").count() == 0 and page.locator("button[data-expand-sol]").count() == 16, "Quick Answer mode collapses graphs for 5-second exam lookup")
+        page.locator("button[data-expand-sol='prep-q3']").click()
+        page.wait_for_timeout(250)
+        check(page.locator("[data-sol-id='prep-q3'] svg.sp-svg").count() == 4, "Expanding Prep Q3 reveals all 4 convolution SVGs (x, h, moving overlap, y)")
+
+        # Open Searchable Visual Graph Atlas & test live filtering
+        page.click("#er-shelf button[data-topic='graph-atlas']")
+        page.wait_for_timeout(450)
+        check(page.locator("#atlas-list .atlas-item").count() == 16, "Visual Graph Atlas renders all 16 diagram cards")
+        page.fill("#atlas-filter", "קונבולוציה")
+        page.wait_for_timeout(150)
+        vis_atlas = page.locator("#atlas-list .atlas-item:visible").count()
+        check(vis_atlas >= 1 and vis_atlas < 16, f"Graph Atlas live filter narrows to matching diagrams (visible={vis_atlas})")
+
         # Open Calculators workspace & test real computations + invalid input rejection
         page.click(".topic-tile[data-topic='calculators']")
         page.wait_for_timeout(350)

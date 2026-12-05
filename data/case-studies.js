@@ -126,10 +126,12 @@ window.SP = window.SP || {};
           a: R`$y(t)$ אפס ב-$t<0$, עולה ב-$(0,1)$, דועך ב-$t>1$. $X(f)=\frac{1-e^{-j2\pi f}}{j2\pi f}$, $H(f)=\frac{1}{2+j2\pi f}$, $Y(f)=X(f)H(f)$.` },
         { q: R`<strong>Q4 (T4 + הערת 1/2π):</strong> $p=u(t)-u(t-2),\; v=\cos(4t),\; s=p\cdot v$.`,
           a: R`לא-אפס ב-$[0,2)$. $P(f)=\frac{1-e^{-j4\pi f}}{j2\pi f}$, $V(f)=\frac{1}{2}[\delta(f-\frac{2}{\pi})+\delta(f+\frac{2}{\pi})]$. בתחום $f$ הנכון: $S(f)=(P*V)(f)=\frac{1}{2}[P(f-\frac{2}{\pi})+P(f+\frac{2}{\pi})]$ (בדף הפתרונות באנגלית הופיע פקטור $\frac{1}{2\pi}$ ממוסכמת $\omega$).` },
-        { q: R`<strong>Q5 (T5):</strong> $\sin(300\pi t)+0.6\sin(800\pi t)+0.4\sin(1400\pi t)$ ב-$f_s=400\,\mathrm{Hz}$.`,
-          a: R`תדרים: $150, 400, 700\,\mathrm{Hz}$ ($f_{\mathrm{N}}=200$). $400\to 0\,\mathrm{Hz}$, $700\to 100\,\mathrm{Hz}$. אין חפיפה ($150, 0, 100$ שונים).` },
-        { q: R`<strong>Q6–Q7 (T6):</strong> הורדת קצב וחפיפת רעש $[400,600]$.`,
-          a: R`Q6: $500, 1200 \xrightarrow{1200} 500, 0 \xrightarrow{\div 2} \mathbf{100, 0\,\mathrm{Hz}}$. Q7: רעש $\to [0,100]$, חפיפה $[80,100]$ ברוחב $\mathbf{20\,\mathrm{Hz}}$ (ראו מקרה בוחן 6).` }
+        { q: R`<strong>Q5 (T5 — רכיב סינוס נעלם!):</strong> $\sin(300\pi t)+0.6\sin(800\pi t)+0.4\sin(1400\pi t)$ ב-$f_s=400\,\mathrm{Hz}$.`,
+          a: R`תדרים אנלוגיים: $150, 400, 700\,\mathrm{Hz}$ ($f_{\mathrm{N}}=200$). <strong>תיקון קריטי:</strong> הרכיב $400\,\mathrm{Hz}$ מתאפס זהותית כי $0.6\sin(2\pi n)=0$ (נעלם לגמרי!), ו-$700\,\mathrm{Hz}$ מתקפל ל-$100\,\mathrm{Hz}$ עם היפוך סימן! לכן $x[n]=\sin(\frac{3\pi n}{4})-0.4\sin(\frac{\pi n}{2})$.` },
+        { q: R`<strong>Q6 (T6 — כרטיס נפרד):</strong> $x(t)=\cos(1000\pi t)+\cos(2400\pi t)$ ב-$f_{s1}=1200\,\mathrm{Hz}$ ואז הורדת קצב פי 2.`,
+          a: R`תדרים אנלוגיים: $500, 1200\,\mathrm{Hz}$. אחרי $f_{s1}=1200$: $500, 0\,\mathrm{Hz}$ (DC). אחרי הורדת קצב פי 2 ($f_{s2}=600, f_{\mathrm{N}}=300$): $\mathbf{0, 100\,\mathrm{Hz}}$ ($500\to 600-500=100$).` },
+        { q: R`<strong>Q7 (T6 — כרטיס נפרד):</strong> פסי אות $[80,120], [260,330]$ ופס רעש $[400,600]$ ב-$f_s=500\,\mathrm{Hz}$.`,
+          a: R`מפצלים את הרעש ב-$500$: $[400,600]\to\mathbf{[0,100]\,\mathrm{Hz}}$. אות 2 מתקפל ל-$[170,240]$. החפיפה: $[80,120]\cap[0,100]=\mathbf{[80,100]\,\mathrm{Hz}}$, רוחב חפיפה $\mathbf{20\,\mathrm{Hz}}$!` }
       ]
     },
     {

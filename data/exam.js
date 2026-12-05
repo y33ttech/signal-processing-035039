@@ -276,35 +276,35 @@ window.SP = window.SP || {};
     }
   ];
 
-  /* ---- Quick Auto-Graded Timed Drills (Using Practice Bank) ---- */
+  /* ---- Guided Revision Timed Drills (Explicitly labeled as Practice-Bank Revision Drills, separate from SP.mockExams!) ---- */
   SP.exams = [
     {
       id: "moed-a-sim",
-      title: "תרגול על זמן: שאלות מועד א' + DFT",
-      desc: "בדיקה אוטומטית מהירה על סעיפי מועד א' בתוספת שאלות DFT.",
+      title: "תרגול חזרה מונחה: סעיפי מועד א' + DFT (מבנק התרגול)",
+      desc: "תרגול חזרה על זמן עם בדיקה אוטומטית (משתמש בשאלות בנק התרגול; לבוחן חדש לגמרי בחרו בבוחן מדמה למעלה).",
       minutes: 35,
       questionIds: ["fs-02", "ft-01", "samp-01", "samp-03", "dft-01", "dft-08"]
     },
     {
       id: "moed-b-sim",
-      title: "תרגול על זמן: שאלות מועד ב' + היפוך סימן + DFT",
-      desc: "בדיקה אוטומטית כולל מלכודת a_n=0, היפוך סימן בקיפול, ונייקוויסט.",
+      title: "תרגול חזרה מונחה: מועד ב' + היפוך סימן + DFT (מבנק התרגול)",
+      desc: "תרגול חזרה אוטומטי כולל מלכודת a_n=0, היפוך סימן בקיפול, ונייקוויסט.",
       minutes: 35,
       questionIds: ["fs-01", "ft-02", "samp-02", "samp-08", "dft-02", "dft-06"]
     },
     {
       id: "dft-mastery-drill",
-      title: "אימון DFT ממוקד (12 שאלות)",
+      title: "תרגול חזרה מונחה: שליטה מלאה ב-DFT (14 שאלות)",
       desc: "כיסוי מלא של כל וריאציות ה-DFT: חישוב ידני, IDFT, פרסוול, אורך אי-זוגי, זליגה, נירמול וריפוד.",
       minutes: 30,
       questionIds: ["dft-01", "dft-02", "dft-03", "dft-04", "dft-05", "dft-06", "dft-07", "dft-08", "dft-09", "dft-10", "dft-11", "dft-12", "dft-13", "dft-14"]
     },
     {
       id: "blitz-traps",
-      title: "אימון בזק: מלכודות ושאלות הבנה (הרצאות 2–6)",
-      desc: "15 דקות של שאלות ההבנה ורב-הברירה הכי מכשילות מכל ההרצאות והבחנים.",
+      title: "תרגול חזרה מונחה: בזק מלכודות וגרפים (15 דק')",
+      desc: "שאלות ההבנה, קריאת הגרפים ורב-הברירה הכי מכשילות מכל ההרצאות והבחנים.",
       minutes: 15,
-      questionIds: ["sig-03", "sig-06", "sig-07", "fs-03", "fs-06", "ft-03", "ft-07", "ft-08", "samp-03", "samp-05", "dft-04", "dft-05", "dft-06", "dft-14"]
+      questionIds: ["sig-03", "sig-06", "sig-07", "fs-03", "fs-06", "ft-03", "ft-07", "ft-08", "samp-03", "samp-05", "dft-04", "dft-05", "dft-06", "dft-14", "graph-01", "graph-02"]
     }
   ];
 })();

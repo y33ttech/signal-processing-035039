@@ -230,6 +230,17 @@ window.SP = window.SP || {};
       });
     });
 
+    /* 6b. All 16 Structured Graphical Solutions */
+    (SP.graphicalSolutions || []).forEach((g) => {
+      add({
+        id: `gs-${g.id}`, kind: `פתרון גרפי (${g.arch})`, topicId: "past-exams", source: g.source,
+        title: g.title,
+        keywords: [g.id, g.groupTitle, g.arch, "גרף", "פתרון גרפי", g.source, g.topicId],
+        summary: g.quickAnswer,
+        detail: `${g.question}<hr>${g.derivation}`
+      });
+    });
+
     /* 7. Practice Questions */
     (SP.questions || []).forEach((q) => {
       add({

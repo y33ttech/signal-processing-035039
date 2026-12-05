@@ -45,7 +45,7 @@ window.SP = window.SP || {};
           </div>`).join("")}
       </div>
 
-      <h2 style="margin-bottom:10px">תרגולים על זמן עם בדיקה אוטומטית</h2>
+      <h2 style="margin-bottom:10px">תרגולי חזרה מונחים על זמן (Guided Revision Drills — מבנק התרגול)</h2>
       <div class="grid-2">
         ${SP.exams.map((ex) => `
           <div class="card" style="display:flex;flex-direction:column;justify-content:space-between">
@@ -254,8 +254,10 @@ window.SP = window.SP || {};
           <span class="tag arch">${q.arch || ""}</span>
         </div>
         <div style="margin-bottom:8px">${q.prompt}</div>
+        ${q.figure ? `<div class="q-fig-mount" style="margin:8px 0"></div>` : ""}
         ${inputHtml}`;
       qWrap.appendChild(box);
+      if (q.figure && SP.plot) SP.plot.mountFigure(box.querySelector(".q-fig-mount"), q.figure);
     });
 
     qWrap.querySelectorAll(".q-opt").forEach((b) => {

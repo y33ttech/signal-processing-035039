@@ -96,6 +96,7 @@ window.SP = window.SP || {};
         <span class="mono" style="font-size:0.8rem;color:var(--text-faint)">${q.id}</span>
       </div>
       <div class="q-prompt" style="font-size:1.03rem;margin-bottom:8px">${q.prompt}</div>
+      ${q.figure ? `<div class="q-fig-mount" style="margin:10px 0"></div>` : ""}
       ${bodyHtml}
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
         ${q.type === "mcq" || q.type === "multi-select" ? `<button type="button" class="btn primary sm" data-role="check">בדיקת תשובה</button>` : ""}
@@ -105,6 +106,9 @@ window.SP = window.SP || {};
       <div data-role="feedback"></div>`;
 
     container.appendChild(card);
+    if (q.figure && SP.plot) {
+      SP.plot.mountFigure(card.querySelector(".q-fig-mount"), q.figure);
+    }
     const fb = card.querySelector('[data-role="feedback"]');
 
     function showFeedback(kind, html) {

@@ -486,11 +486,82 @@ details.sp-acc summary {
 details.sp-acc summary::-webkit-details-marker { display: none; }
 details.sp-acc[open] summary { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
 
+/* ---------- Engineering SVG Plot Engine & Graphical Solutions ---------- */
+.sp-fig {
+  background: var(--card); border: 1.5px solid var(--border); border-radius: 10px;
+  padding: 10px 12px; margin: 6px 0;
+}
+.sp-fig-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+}
+.sp-fig-title { font-weight: 800; font-size: 0.9rem; color: var(--heading); }
+.sp-fig-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sp-fig-canvas { width: 100%; overflow-x: auto; direction: ltr; }
+.sp-fig-cap { font-size: 0.82rem; color: var(--text-dim); margin-top: 6px; }
+.sp-fig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sp-fig-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.sp-interactive-bar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 11px; margin-bottom: 10px; border-radius: 9px;
+  background: var(--blue-bg); border: 1px solid var(--border-strong);
+}
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; }
+.stat-card {
+  padding: 8px 10px; border-radius: 9px; background: var(--paper); border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.stat-card .stat-lbl { font-size: 0.76rem; color: var(--text-dim); }
+.stat-card strong { font-size: 1.05rem; color: var(--heading); }
+
+.sp-svg { width: 100%; height: auto; display: block; font-family: var(--sans, system-ui, sans-serif); }
+.svg-plot-bg { fill: var(--paper); }
+.svg-grid { stroke: var(--border); stroke-width: 1; }
+.svg-axis { stroke: var(--text-dim); stroke-width: 1.4; }
+.svg-frame { stroke: var(--border-strong); stroke-width: 1.2; }
+.svg-tick { fill: var(--text-dim); font-size: 10px; font-family: var(--mono); }
+.svg-label { fill: var(--text); font-size: 11px; font-weight: 700; }
+.svg-title { fill: var(--heading); font-size: 12px; font-weight: 800; }
+.svg-callout { font-size: 10.5px; font-weight: 700; }
+.svg-line-primary { stroke: #1d4ed8; stroke-width: 2.3; stroke-linejoin: round; }
+.svg-line-accent { stroke: #b42318; stroke-width: 2.2; stroke-linejoin: round; }
+.svg-line-teal { stroke: #0f766e; stroke-width: 2.1; stroke-linejoin: round; }
+.svg-line-muted { stroke: #94a3b8; stroke-width: 1.6; stroke-dasharray: 4,3; }
+
+.sp-zoom-modal {
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); z-index: 999;
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.sp-zoom-modal.open { display: flex; }
+.sp-zoom-dialog {
+  background: var(--card); border-radius: 14px; max-width: 1040px; width: 100%;
+  max-height: 92vh; overflow: auto; padding: 16px 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+}
+.sp-zoom-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+}
+
+.sol-card {
+  background: var(--card); border: 1.5px solid var(--border); border-radius: 12px;
+  padding: 16px 18px; margin-bottom: 16px; box-shadow: var(--shadow);
+}
+.sol-section-label {
+  display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 0.86rem;
+  color: var(--heading); margin: 10px 0 6px; padding: 3px 10px; border-radius: 999px;
+  background: var(--card-2); border: 1px solid var(--border);
+}
+.sol-mode-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px; border-radius: 12px; background: var(--card); border: 1.5px solid var(--border);
+  margin-bottom: 14px;
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
   .hero, .lesson-shell, .exam-room-layout { grid-template-columns: 1fr; }
   .sim-stage, .exam-sidebar { position: static; }
-  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .grid-2, .grid-3, .sp-fig-grid, .sp-fig-grid-3 { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   .topbar { height: auto; padding: 10px 12px; flex-wrap: wrap; }
@@ -502,7 +573,7 @@ body.js-ready #static-fallback { display: none; }
 
 /* ---------- Print Clean ---------- */
 @media print {
-  .topbar, .exam-sidebar, .btn, .tabs { display: none !important; }
+  .topbar, .exam-sidebar, .btn, .tabs, .sp-interactive-bar, .sp-zoom-btn { display: none !important; }
   body { background: #fff; }
-  .card, .sp-box { box-shadow: none; break-inside: avoid; }
+  .card, .sp-box, .sol-card, .sp-fig { box-shadow: none; break-inside: avoid; }
 }
