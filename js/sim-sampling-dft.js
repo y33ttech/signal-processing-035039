@@ -15,8 +15,7 @@ SP.sims = SP.sims || {};
   }
 
   function foldFreq(f, fs) {
-    const r = ((f % fs) + fs) % fs;
-    return r <= fs / 2 ? r : fs - r;
+    return SP.math ? SP.math.foldSingleComponent({ amp: 1, f, wave: "cos", phaseDeg: 0 }, fs).fAlias : ((((f % fs) + fs) % fs) <= fs / 2 ? (((f % fs) + fs) % fs) : fs - (((f % fs) + fs) % fs));
   }
 
   SP.sims.dft = function mountDFT(el, opts = {}) {
@@ -60,17 +59,28 @@ SP.sims = SP.sims || {};
     const readout = el.querySelector(".sim-readout");
 
     function compute() {
+      const N = Math.round(state.fs * state.T);
+      const L = N * state.pad;
+      if (SP.math) {
+        const a = SP.math.analyzeSinusoidDFT({ fs: state.fs, N, L, fIn: state.fIn, wave: state.wave, normMode: "norm-N" });
+        if (a.ok) {
+          return {
+            ...state, fN: a.fN, aliased: a.aliased, exactNyquist: a.atNyquist,
+            fObs: a.fObs, N: a.N, L: a.L, df: a.dfOrig, dfPad: a.dfPad,
+            theoreticalBin: a.theoreticalBin, kPeak: a.peakK, kMirror: a.mirrorK,
+            allZero: a.allZero, hasLeakage: a.hasLeakage
+          };
+        }
+      }
       const fN = state.fs / 2;
       const aliased = state.fIn > fN;
       const exactNyquist = Math.abs(state.fIn - fN) < 1e-6;
       const fObs = foldFreq(state.fIn, state.fs);
-      const N = Math.round(state.fs * state.T);
-      const L = N * state.pad;
       const df = 1 / state.T;
       const dfPad = state.fs / L;
       const kPeak = Math.round(fObs / dfPad);
       const kMirror = (L - kPeak) % L;
-      return { ...state, fN, aliased, exactNyquist, fObs, N, L, df, dfPad, kPeak, kMirror };
+      return { ...state, fN, aliased, exactNyquist, fObs, N, L, df, dfPad, theoreticalBin: fObs / dfPad, kPeak, kMirror, allZero: false, hasLeakage: false };
     }
 
     function draw() {

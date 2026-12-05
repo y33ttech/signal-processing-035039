@@ -286,6 +286,7 @@ window.SP = window.SP || {};
       currentRedraw = handle && handle.redraw;
     } else if (head === "practice") renderPractice(app, parts[1]);
     else if (head === "labs") renderLabs(app);
+    else if (head === "exam" && parts[1] === "mock" && parts[2]) SP.renderMockExam(app, parts[2]);
     else if (head === "exam" && parts[1] === "run" && parts[2]) SP.renderExamRun(app, parts[2]);
     else if (head === "exam") SP.renderExamHub(app);
     else if (head === "exam-room") SP.renderExamRoom(app, parts[1]);

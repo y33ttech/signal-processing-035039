@@ -1,5 +1,10 @@
 /* ==========================================================================
-   Pre-Exam Timed Quiz Simulator UI (#exam, #exam/run/:id)
+   Mock Exam Engine:
+     1. 3 Unseen Full-Length Symbolic Mock Exams (#exam/mock/:id) with:
+        - Wall-clock accurate timer (persisted across refresh!)
+        - Delayed solutions + Manual Partial-Credit Marking Rubric
+        - Direct link to open Exam Room in a new tab (same as real exam!)
+     2. Quick Auto-Graded Timed Drills (#exam/run/:id)
    ========================================================================== */
 window.SP = window.SP || {};
 
@@ -16,9 +21,31 @@ window.SP = window.SP || {};
     const hist = SP.mastery.getState().examHistory || [];
     root.innerHTML = `
       <div class="card" style="margin-bottom:18px">
-        <h1>${SP.icon.clock(22)} סימולציית בוחן אמצע על זמן (לפני הבוחן)</h1>
-        <p style="color:var(--text-dim);margin:0">בחרו בוחן אמיתי משנה שעברה או סימולציית 2026 מלאה כולל DFT. קבלו ציון מיידי, ניתוח לפי מיומנויות ופתרון מלא לכל שאלה.</p>
+        <h1>${SP.icon.clock(22)} בחנים מדמים על זמן (לפני הבוחן)</h1>
+        <p style="color:var(--text-dim);margin:0">
+          שני מסלולים: <strong>3 בחנים מדמים מלאים משאלות חדשות</strong> (פיתוח מלא על דף + טיימר מדויק + מחוון ניקוד חלקי עצמי) ו-<strong>תרגולי בזק אוטומטיים</strong>.
+        </p>
       </div>
+
+      <h2 style="margin-bottom:10px">3 בחנים מדמים מלאים (שאלות חדשות + מחוון ניקוד חלקי)</h2>
+      <div class="grid-3" style="margin-bottom:24px">
+        ${(SP.mockExams || []).map((mx) => `
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;border-top:4px solid var(--sigA)">
+            <div>
+              <div class="card-header">
+                <span class="tag arch">${mx.minutes} דקות</span>
+                <span class="tag ok">${mx.totalPoints} נק'</span>
+              </div>
+              <h3>${mx.title}</h3>
+              <p style="color:var(--text-dim);font-size:0.9rem">${mx.subtitle}</p>
+            </div>
+            <div style="margin-top:10px">
+              <a href="#exam/mock/${mx.id}" class="btn primary sm">${SP.icon.play(14)} התחל בוחן מדמה</a>
+            </div>
+          </div>`).join("")}
+      </div>
+
+      <h2 style="margin-bottom:10px">תרגולים על זמן עם בדיקה אוטומטית</h2>
       <div class="grid-2">
         ${SP.exams.map((ex) => `
           <div class="card" style="display:flex;flex-direction:column;justify-content:space-between">
@@ -28,18 +55,19 @@ window.SP = window.SP || {};
                 <span class="tag">${ex.questionIds.length} שאלות</span>
               </div>
               <h3>${ex.title}</h3>
-              <p style="color:var(--text-dim);font-size:0.94rem">${ex.desc}</p>
+              <p style="color:var(--text-dim);font-size:0.92rem">${ex.desc}</p>
             </div>
             <div style="margin-top:10px">
-              <a href="#exam/run/${ex.id}" class="btn primary">${SP.icon.play(15)} התחל סימולציה</a>
+              <a href="#exam/run/${ex.id}" class="btn sm">${SP.icon.play(14)} התחל תרגול אוטומטי</a>
             </div>
           </div>`).join("")}
       </div>
+
       ${hist.length ? `
         <div class="card" style="margin-top:20px">
-          <h3>היסטוריית סימולציות</h3>
+          <h3>היסטוריית בחנים</h3>
           <div class="table-wrap"><table class="sp-table">
-            <thead><tr><th>בוחן</th><th>ציון</th><th>נקודות</th><th>זמן</th></tr></thead>
+            <thead><tr><th>בוחן</th><th>ציון</th><th>נקודות</th><th>תאריך</th></tr></thead>
             <tbody>${hist.map((h) => `
               <tr><td>${h.title}</td><td><span class="tag ${h.pct >= 80 ? "ok" : h.pct >= 60 ? "gold" : "bad"}">${h.pct}%</span></td>
               <td class="ltr">${h.earned} / ${h.max}</td><td>${new Date(h.ts).toLocaleString("he-IL")}</td></tr>`).join("")}
@@ -49,13 +77,127 @@ window.SP = window.SP || {};
     SP.renderMath(root);
   };
 
+  /* ---- Unseen Symbolic Mock Exam Runner (Wall-Clock Timer + Delayed Solutions + Manual Rubric) ---- */
+  SP.renderMockExam = function renderMockExam(root, mockId) {
+    SP.stopExamTimer();
+    const mx = (SP.mockExams || []).find((m) => m.id === mockId);
+    if (!mx) return SP.renderExamHub(root);
+
+    const storeKey = `sp035039_mock_${mx.id}`;
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(storeKey) || "null"); } catch (e) {}
+    if (!saved || saved.finished) {
+      saved = { endTime: Date.now() + mx.minutes * 60000, notes: {}, finished: false };
+      try { localStorage.setItem(storeKey, JSON.stringify(saved)); } catch (e) {}
+    }
+
+    function persist() { try { localStorage.setItem(storeKey, JSON.stringify(saved)); } catch (e) {} }
+
+    function renderActive() {
+      root.innerHTML = `
+        <div class="card" style="position:sticky;top:calc(var(--topbar-h) + 8px);z-index:20;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <div>
+            <h2 style="margin:0;font-size:1.12rem">${mx.title}</h2>
+            <span style="font-size:0.85rem;color:var(--text-dim)">פתרו על דף או בתיבות הטיוטה — מותר להשתמש ב-<a href="exam.html" target="_blank">חדר הבוחן בחלון נפרד</a> בדיוק כמו בבוחן האמיתי!</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="tag arch" id="mk-timer" style="font-size:1rem;padding:6px 12px"></span>
+            <button type="button" class="btn primary sm" id="mk-finish">סיום וגילוי פתרונות + מחוון</button>
+            <button type="button" class="btn sm" id="mk-reset">אפס טיימר</button>
+          </div>
+        </div>
+        ${mx.questions.map((q) => `
+          <div class="card q-card">
+            <div class="card-header">
+              <strong>שאלה ${q.num}: ${q.title}</strong>
+              <div style="display:flex;gap:6px"><span class="tag arch">${q.arch}</span><span class="tag blue">${q.points} נק'</span></div>
+            </div>
+            <div>${q.prompt}</div>
+            <textarea class="exam-search" rows="3" data-note="${q.num}" placeholder="טיוטת תשובה / שלבים עיקריים (נשמר אוטומטית במכשיר)..." style="margin-top:10px;resize:vertical">${saved.notes[q.num] || ""}</textarea>
+          </div>`).join("")}`;
+
+      root.querySelectorAll("[data-note]").forEach((ta) => {
+        ta.addEventListener("input", () => { saved.notes[ta.dataset.note] = ta.value; persist(); });
+      });
+
+      const timerEl = root.querySelector("#mk-timer");
+      function tick() {
+        const left = Math.max(0, Math.round((saved.endTime - Date.now()) / 1000));
+        timerEl.textContent = `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
+        if (left === 0) finishAndGrade();
+      }
+      tick();
+      timerId = setInterval(tick, 1000);
+
+      root.querySelector("#mk-finish").addEventListener("click", finishAndGrade);
+      root.querySelector("#mk-reset").addEventListener("click", () => {
+        saved = { endTime: Date.now() + mx.minutes * 60000, notes: {}, finished: false };
+        persist();
+        renderActive();
+      });
+      SP.renderMath(root);
+    }
+
+    function finishAndGrade() {
+      SP.stopExamTimer();
+      saved.finished = true;
+      persist();
+      root.innerHTML = `
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-header">
+            <h1 style="margin:0">בדיקה עצמית ומחוון: ${mx.title}</h1>
+            <span class="tag ok" id="mk-score" style="font-size:1.2rem;padding:7px 14px">0 / ${mx.totalPoints}</span>
+          </div>
+          <p style="color:var(--text-dim);margin:4px 0 10px">סמנו כל סעיף במחוון שפתרתם נכון כדי לחשב ציון אמין ולשמור בהיסטוריה.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn primary sm" id="mk-save">שמור ציון בהיסטוריה</button>
+            <a href="#exam" class="btn sm">חזרה לכל הבחנים</a>
+          </div>
+        </div>
+        ${mx.questions.map((q) => `
+          <div class="card q-card">
+            <div class="card-header"><strong>שאלה ${q.num}: ${q.title}</strong><span class="tag blue">${q.points} נק'</span></div>
+            <div style="margin-bottom:8px">${q.prompt}</div>
+            ${saved.notes[q.num] ? `<div class="sp-box" style="background:var(--paper)"><strong>הטיוטה שלך:</strong><pre style="white-space:pre-wrap;margin:4px 0 0;font-family:inherit">${saved.notes[q.num]}</pre></div>` : ""}
+            <div class="sp-box example"><div class="sp-box-title">פתרון מלא צעד-אחר-שלב</div>${q.solution}</div>
+            <div class="sp-box check">
+              <div class="sp-box-title">מחוון ניקוד חלקי (סמנו מה הצלחתם)</div>
+              ${q.rubric.map((r, ri) => `
+                <label style="display:flex;align-items:center;gap:8px;margin:5px 0;cursor:pointer">
+                  <input type="checkbox" class="mk-chk" data-pts="${r.pts}" id="r-${q.num}-${ri}">
+                  <span class="tag ok">${r.pts} נק'</span>
+                  <span>${r.label}</span>
+                </label>`).join("")}
+            </div>
+          </div>`).join("")}`;
+
+      function recalc() {
+        let sum = 0;
+        root.querySelectorAll(".mk-chk:checked").forEach((c) => { sum += parseInt(c.dataset.pts, 10); });
+        root.querySelector("#mk-score").textContent = `${sum} / ${mx.totalPoints} (${Math.round((sum / mx.totalPoints) * 100)}%)`;
+        return sum;
+      }
+      root.querySelectorAll(".mk-chk").forEach((c) => c.addEventListener("change", recalc));
+      root.querySelector("#mk-save").addEventListener("click", () => {
+        const earned = recalc();
+        SP.mastery.saveExamRun({ title: mx.title, earned, max: mx.totalPoints, pct: Math.round((earned / mx.totalPoints) * 100), ts: Date.now() });
+        location.hash = "#exam";
+      });
+      SP.renderMath(root);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    renderActive();
+  };
+
+  /* ---- Quick Auto-Graded Drill Runner (Wall-Clock Accurate Timer) ---- */
   SP.renderExamRun = function renderExamRun(root, examId) {
     SP.stopExamTimer();
     const ex = SP.exams.find((e) => e.id === examId);
     if (!ex) return SP.renderExamHub(root);
     const qs = ex.questionIds.map((id) => SP.questions.find((q) => q.id === id)).filter(Boolean);
     const answers = {};
-    let secsLeft = ex.minutes * 60;
+    const endTime = Date.now() + ex.minutes * 60000;
 
     root.innerHTML = `
       <div class="card" style="position:sticky;top:calc(var(--topbar-h) + 8px);z-index:20;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
@@ -72,13 +214,13 @@ window.SP = window.SP || {};
       <div id="ex-questions"></div>`;
 
     const timerEl = root.querySelector("#ex-timer");
-    const fmtTime = () => `${String(Math.floor(secsLeft / 60)).padStart(2, "0")}:${String(secsLeft % 60).padStart(2, "0")}`;
-    timerEl.textContent = fmtTime();
-    timerId = setInterval(() => {
-      secsLeft = Math.max(0, secsLeft - 1);
-      timerEl.textContent = fmtTime();
+    function tick() {
+      const secsLeft = Math.max(0, Math.round((endTime - Date.now()) / 1000));
+      timerEl.textContent = `${String(Math.floor(secsLeft / 60)).padStart(2, "0")}:${String(secsLeft % 60).padStart(2, "0")}`;
       if (secsLeft === 0) submitExam();
-    }, 1000);
+    }
+    tick();
+    timerId = setInterval(tick, 1000);
 
     const qWrap = root.querySelector("#ex-questions");
     qs.forEach((q, idx) => {

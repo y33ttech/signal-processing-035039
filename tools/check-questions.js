@@ -13,6 +13,8 @@ const fail = (id, msg) => { errors++; console.error(`FAIL [${id}]: ${msg}`); };
 // 1. Check zero external network URLs (100% Airplane-Mode safety)
 const scanFiles = [
   "index.html",
+  "exam.html",
+  "START-HERE.html",
   "styles/custom.css",
   ...fs.readdirSync(path.join(ROOT, "js")).map((f) => "js/" + f),
   ...fs.readdirSync(path.join(ROOT, "data")).map((f) => "data/" + f)
@@ -35,17 +37,19 @@ const ctx = {};
 ctx.window = ctx;
 vm.createContext(ctx);
 for (const f of [
+  "js/math-core.js",
   "data/curriculum.js",
   "data/workflows.js",
   "data/case-studies.js",
   "data/questions.js",
   "data/exam.js",
   "data/lessons.js",
-  "js/exam-core.js"
+  "js/exam-core.js",
+  "js/search.js"
 ]) {
   vm.runInContext(read(f), ctx, { filename: f });
 }
-const { modules, skills, workflows, caseStudies, questions, exams, lessons, examCore } = ctx.window.SP;
+const { modules, skills, workflows, concepts, caseStudies, questions, exams, mockExams, lessons, examCore, search } = ctx.window.SP;
 
 // 4. Independent math verification of EVERY numeric & multi-part question
 const expected = {
@@ -68,7 +72,14 @@ const expected = {
   "samp-06": 20,
   "samp-07": [100 * Math.pow(2, 90 / 60), 100 * (1 + Math.pow(2, 90 / 60))],
   "dft-01": 100 - 15,
-  "dft-03": [15 / (100 / 400), 15 * 2, 50]
+  "dft-03": [15 / (100 / 400), 15 * 2, 50],
+  "dft-08": [10, -2, 30],
+  "dft-09": 1,
+  "dft-10": [15.3, 15],
+  "dft-11": 84,
+  "dft-12": [300, 3],
+  "samp-08": 0.25,
+  "sig-07": 6
 };
 
 const skillIds = new Set(skills.map((s) => s.id));
@@ -153,13 +164,41 @@ for (const l of lessons) {
   }
 }
 
+// 7. Verify concepts encyclopedia, mock exams, and all 11 benchmark search queries
+if (!Array.isArray(concepts) || concepts.length < 20) {
+  fail("concepts", `Expected >= 20 concept cards, got ${concepts ? concepts.length : 0}`);
+}
+if (!Array.isArray(mockExams) || mockExams.length < 3) {
+  fail("mockExams", `Expected >= 3 symbolic mock exams, got ${mockExams ? mockExams.length : 0}`);
+}
+const searchBenchmarks = [
+  ["bn", (r) => /b_n|פורייה|סדרה|טור/.test(r.title + " " + r.snippet)],
+  ["אי זוגי", (r) => /אי-זוגי|זוגי|a_n/.test(r.title + " " + r.snippet)],
+  ["x(0)", (r) => /X\(0\)|x\(0\)/.test(r.title + " " + r.snippet)],
+  ["delta", (r) => /דלתא|delta|הלם/.test(r.title + " " + r.snippet)],
+  ["ריפוד", (r) => /ריפוד|padding|אפסים/i.test(r.title + " " + r.snippet)],
+  ["nyquist", (r) => /נייקוויסט|nyquist/i.test(r.title + " " + r.snippet)],
+  ["sin cos^2", (r) => /מועד|sin|cos|טריגו|פירוק/i.test(r.title + " " + r.snippet)],
+  ["מועד ב 3", (r) => /מועד ב|Q3|שאלה 3/i.test(r.title + " " + r.snippet)],
+  ["parseval dft", (r) => /פרסוול|parseval|DFT/i.test(r.title + " " + r.snippet)],
+  ["-13db", (r) => /-13|חלון|האנינג|מלבני/i.test(r.title + " " + r.snippet)],
+  ["dB/oct", (r) => /אוקטבה|Anti-Aliasing|אנטי-אליאסינג|dB\/oct/i.test(r.title + " " + r.snippet)]
+];
+for (const [q, pred] of searchBenchmarks) {
+  const hits = search.search(q, 5);
+  if (!hits.length || !pred(hits[0])) {
+    fail("search:" + q, `Top result did not match benchmark (got: ${hits[0] ? hits[0].title : "NONE"})`);
+  }
+}
+
 if (errors > 0) {
   console.error(`\nFAILED with ${errors} error(s).`);
   process.exit(1);
 }
 console.log(`ALL CHECKS PASSED!`);
-console.log(`- Zero external network URLs (100% Airplane Mode safe)`);
-console.log(`- ${modules.length} modules, ${workflows.length} working flows, ${caseStudies.length} case studies`);
+console.log(`- Zero external network URLs across HTML/CSS/JS/data (100% Airplane Mode safe)`);
+console.log(`- ${modules.length} modules, ${workflows.length} working flows, ${concepts.length} concept cards, ${caseStudies.length} case studies`);
 console.log(`- ${questions.length} questions verified independently (zero trap collisions)`);
 console.log(`- ${lessons.length} guided lessons & ${challengeCount} simulation challenges verified (init fails, solution passes)`);
-console.log(`- ${exams.length} timed exam blueprints verified`);
+console.log(`- ${exams.length} timed drills + ${mockExams.length} unseen symbolic mock exams verified`);
+console.log(`- All ${searchBenchmarks.length} benchmark search queries passed`);

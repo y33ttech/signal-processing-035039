@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>חדר הבוחן | עיבוד אותות 035039 (אופליין)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231c2230'/%3E%3Cpath d='M4 16 C8 6, 12 6, 16 16 C20 26, 24 26, 28 16' fill='none' stroke='%23ffd84d' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="styles/custom.css">
+</head>
+<body class="standalone-exam">
+  <header class="topbar">
+    <a href="exam.html" class="brand">
+      <span class="brand-badge">SP</span>
+      <span>חדר הבוחן | 035039<span class="brand-sub">חומר פתוח אופליין — ללא הסחות דעת</span></span>
+    </a>
+    <div class="top-actions">
+      <a href="index.html" class="btn sm">מצב למידה</a>
+      <a href="START-HERE.html" class="btn sm">מדריך אופליין</a>
+      <button type="button" class="icon-btn" id="exam-theme" title="החלף ערכת צבעים">◐</button>
+    </div>
+  </header>
+  <main id="exam-app" class="container wide"></main>
+
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/auto-render.min.js"></script>
+  <script src="data/curriculum.js"></script>
+  <script src="data/workflows.js"></script>
+  <script src="data/case-studies.js"></script>
+  <script src="data/questions.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/math-core.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/quiz-engine.js"></script>
+  <script src="js/exam-room.js"></script>
+  <script>
+    (function () {
+      const KEY = "sp035039_theme";
+      try { document.documentElement.setAttribute("data-theme", localStorage.getItem(KEY) || "light"); } catch (e) {}
+      document.getElementById("exam-theme").addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem(KEY, next); } catch (e) {}
+      });
+      const initial = (location.hash || "").replace(/^#/, "") || "dft";
+      SP.renderExamRoom(document.getElementById("exam-app"), initial);
+    })();
+  </script>
+</body>
+</html>

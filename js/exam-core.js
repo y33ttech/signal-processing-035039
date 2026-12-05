@@ -5,6 +5,10 @@ window.SP = window.SP || {};
 
 (function () {
   function parseNum(str) {
+    if (SP.math && SP.math.parseStrictNumber) {
+      const r = SP.math.parseStrictNumber(str);
+      return r.ok ? r.value : NaN;
+    }
     const clean = String(str || "").trim().replace(",", ".").replace(/π/g, "pi");
     if (!clean) return NaN;
     if (/^[0-9+\-*/().\spi]+$/i.test(clean)) {

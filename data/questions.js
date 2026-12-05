@@ -565,6 +565,174 @@ window.SP = window.SP || {};
       solutionSteps: [
         R`כיוון ש-$T$ נשאר קבוע, $\Delta f = 1/T = \frac{2f_s}{2N}$ <strong>אינו משתנה כלל</strong>! לכן משפט ב' אינו נכון.`
       ]
+    },
+    /* ===================== EXPANDED DFT & PRECISION EXERCISES (P0/P1) ===================== */
+    {
+      id: "dft-08", module: "dft", skill: "dft-bins", arch: "T7", difficulty: 2, type: "multi",
+      prompt: R`<strong>חישוב DFT ידני מלא + פרסוול (הרצאה 6):</strong> נתונה סדרה של $N=4$ דגימות $x[n] = [1,\; 2,\; 3,\; 4]$ (מוסכמת הרצאה 6 הסטנדרטית $X[k]=\sum_{n=0}^{3} x[n]e^{-j\frac{2\pi}{4}kn}$).`,
+      parts: [
+        { prompt: R`(א) מהו ערך $X[0]$ (רכיב DC)?`, unit: "", correctAnswer: 10, tolerance: 0.01,
+          mistakes: [{ value: 2.5, msg: R`$2.5$ הוא הממוצע במוסכמה המנורמלת $1/N$! כאן ביקשו מוסכמה סטנדרטית (הרצאה 6): $X[0]=\sum x[n] = 1+2+3+4 = 10$.` }],
+          hint: R`$X[0] = \sum_{n=0}^{3} x[n]$.` },
+        { prompt: R`(ב) מהו ערך $X[2]$ (תדר נייקוויסט)?`, unit: "", correctAnswer: -2, tolerance: 0.01,
+          mistakes: [{ value: 2, msg: R`$X[2] = 1 - 2 + 3 - 4 = -2$ (שימו לב לסימן!).` }],
+          hint: R`עבור $k=2$: $e^{-j\pi n} = (-1)^n \implies X[2] = x[0]-x[1]+x[2]-x[3]$.` },
+        { prompt: R`(ג) מהי האנרגיה הכוללת לפי שוויון פרסוול $E = \sum|x[n]|^2 = \frac{1}{N}\sum|X[k]|^2$?`, unit: "", correctAnswer: 30, tolerance: 0.01,
+          mistakes: [{ value: 120, msg: R`$120 = \sum|X[k]|^2$ — אל תשכחו לחלק ב-$N=4$ במוסכמה הסטנדרטית!` }],
+          hint: R`$1^2 + 2^2 + 3^2 + 4^2 = 30$.` }
+      ],
+      hint: R`השתמשו בשורשי היחידה $e^{-j\frac{\pi}{2}kn} = (-j)^{kn}$: $1, -j, -1, +j$.`,
+      solutionSteps: [
+        R`$X[0]=1+2+3+4=10$.`,
+        R`$X[1]=1+2(-j)+3(-1)+4(j)=-2+2j$, \; $X[2]=1-2+3-4=-2$, \; $X[3]=X^*[1]=-2-2j$.`,
+        R`פרסוול: $E = 1+4+9+16 = 30 = \frac{1}{4}(100+8+4+8)$ ✓.`
+      ]
+    },
+    {
+      id: "dft-09", module: "dft", skill: "dft-bins", arch: "T7", difficulty: 2, type: "numeric",
+      prompt: R`<strong>חישוב IDFT (הרצאה 6):</strong> נתונה התמרת DFT סטנדרטית באורך $N=4$: $X[k] = [10,\; -2+2j,\; -2,\; -2-2j]$. מהו ערך הדגימה הראשונה $x[0]$?`,
+      correctAnswer: 1, tolerance: 0.01, unit: "",
+      mistakes: [
+        { value: 4, msg: R`שכחתם לחלק ב-$N=4$ בנוסחת ה-IDFT הסטנדרטית: $x[0] = \frac{1}{4}\sum_{k=0}^{3} X[k] = \frac{4}{4} = 1$!` }
+      ],
+      hint: R`$x[0] = \frac{1}{N}\sum_{k=0}^{N-1} X[k]$ (החלקים המדומים מתבטלים!).`,
+      solutionSteps: [
+        R`סכום המקדמים: $10 + (-2+2j) + (-2) + (-2-2j) = 4$.`,
+        R`חלוקה ב-$N=4$: $x[0] = \frac{4}{4} = 1$.`
+      ]
+    },
+    {
+      id: "dft-10", module: "dft", skill: "dft-pad", arch: "T7", difficulty: 2, type: "multi",
+      prompt: R`<strong>תדר מחוץ לרשת (Off-grid Leakage):</strong> דוגמים $\cos(2\pi\cdot 15.3 t)$ בקצב $f_s=100\,\mathrm{Hz}$ למשך $N=100$ דגימות (ללא ריפוד, $L=100$).`,
+      parts: [
+        { prompt: R`(א) מהו המיקום התיאורטי $k_{\mathrm{th}} = f L / f_s$?`, unit: "", correctAnswer: 15.3, tolerance: 0.01,
+          mistakes: [{ value: 15, msg: R`המיקום התיאורטי הוא $15.3$ (שבר!), ואילו הבין הממשי המקסימלי הוא $k=15$!` }],
+          hint: R`$k_{\mathrm{th}} = 15.3 \cdot 100 / 100$.` },
+        { prompt: R`(ב) באיזה בין שלם ממשי $k \in \{0,\dots,50\}$ מתקבל המקסימום בחצי החיובי?`, unit: "", correctAnswer: 15, tolerance: 0.01,
+          mistakes: [{ value: 15.3, msg: R`אינדקס בין של DFT הוא תמיד <strong>מספר שלם</strong>! המקסימום מתקבל בבין הקרוב ביותר $k=15$ (ועם זליגה לבינים שכנים).` }],
+          hint: R`הבין השלם הקרוב ביותר ל-$15.3$.` }
+      ],
+      hint: R`הבחינו בין מיקום התדר התיאורטי $fL/f_s$ לבין אינדקסים שלמים של בינים.`,
+      solutionSteps: [
+        R`$k_{\mathrm{th}} = 15.3$ אינו שלם $\implies$ מתרחשת זליגת תדרים (Spectral Leakage) והשיא בחצי החיובי מתקבל בבין השלם $k=15$.`
+      ]
+    },
+    {
+      id: "dft-11", module: "dft", skill: "dft-bins", arch: "T7", difficulty: 2, type: "numeric",
+      prompt: R`<strong>אורך DFT אי-זוגי ($N=99$):</strong> דוגמים אות ממשי באורך אי-זוגי $N=99$ דגימות. מופיע פיק בבין $k=15$. באיזה בין $k_{\mathrm{mirror}}$ מופיע בן הזוג הצמוד שלו?`,
+      correctAnswer: 84, tolerance: 0.01, unit: "",
+      mistakes: [
+        { value: 85, msg: R`הנוסחה הכללית היא $k_{\mathrm{mirror}} = (N - k)\bmod N = 99 - 15 = 84$ (לא $100-15$!).` }
+      ],
+      hint: R`השתמשו ב-$(N - k)\bmod N$ (גם עבור $N$ אי-זוגי!).`,
+      solutionSteps: [
+        R`$k_{\mathrm{mirror}} = (99 - 15)\bmod 99 = 84$. עבור $N=99$ אין בין בדיוק על נייקוויסט (הצד החיובי הוא $k=0,\dots,49$).`
+      ]
+    },
+    {
+      id: "dft-12", module: "dft", skill: "dft-bins", arch: "T7", difficulty: 2, type: "multi",
+      prompt: R`<strong>נירמול גובה פיק ב-DFT:</strong> קוסינוס $x(t) = 6\cos(2\pi\cdot 10t)$ נדגם בקצב $f_s=100\,\mathrm{Hz}$ למשך $T=1\,\mathrm{s}$ ($N=100$, מספר שלם של מחזורים).`,
+      parts: [
+        { prompt: R`(א) מה גובה הפיק $|X[10]|$ במוסכמת <strong>הרצאה 6 הסטנדרטית</strong> ($\sum x[n]e^{-j\frac{2\pi}{N}kn}$)?`, unit: "", correctAnswer: 300, tolerance: 0.1,
+          mistakes: [{ value: 3, msg: R`$3 = A/2$ הוא הגובה במוסכמה המנורמלת $1/N$ (תרגול 3)! במוסכמת הרצאה 6 הסטנדרטית הגובה הוא $N\cdot A/2 = 100\cdot 6/2 = 300$!` }],
+          hint: R`בסטנדרטי: $\frac{N\cdot A}{2}$.` },
+        { prompt: R`(ב) מה גובה הפיק $|C[10]|$ במוסכמת <strong>תרגול 3 המנורמלת</strong> ($\frac{1}{N}\sum$)?`, unit: "", correctAnswer: 3, tolerance: 0.01,
+          mistakes: [{ value: 6, msg: R`קוסינוס מתחלק שווה בשווה לשני פיקים ($k=10$ ו-$k=90$), כל אחד בגובה $A/2 = 3$!` }],
+          hint: R`במנורמל $1/N$: $\frac{A}{2}$.` }
+      ],
+      hint: R`הבדילו היטב בין סטנדרטי ($NA/2$) למנורמל ($A/2$).`,
+      solutionSteps: [
+        R`סטנדרטי (הרצאה 6): $NA/2 = 100\cdot 6/2 = 300$.`,
+        R`מנורמל $1/N$ (תרגול 3): $A/2 = 6/2 = 3$.`
+      ]
+    },
+    {
+      id: "dft-13", module: "dft", skill: "dft-pad", arch: "T7", difficulty: 3, type: "mcq",
+      prompt: R`מרפדים סדרה של $N=100$ דגימות של $\cos(2\pi\cdot 15t)$ באפסים לאורך $L=400$. אם מנרמלים את ה-DFT בחלוקה ב-<strong>$L$</strong> (במקום ב-$N$), מה קורה לגובה הפיק?`,
+      options: [
+        R`נשאר $0.5$`,
+        R`קטן פי $4$ ל-$0.125$ (כי נוספו רק אפסים לסכום, בעוד המכנה גדל פי $4$)`,
+        R`גדל פי $4$ ל-$2.0$`,
+        R`מתאפס לחלוטין`
+      ],
+      correctIndex: 1,
+      optionNotes: [
+        R`נשאר $0.5$ רק כשמנרמלים בחלוקה ב-<strong>$N$</strong> (שמשמרת אמפליטודה)!`,
+        "",
+        R`הוספת אפסים אינה מגדילה את הסכום $\sum x[n]e^{-j\dots}$!`,
+        R`הסכום אינו מתאפס.`
+      ],
+      hint: R`האפסים שהוספנו אינם מוסיפים דבר לסכום $\sum_{n=0}^{N-1} x[n]e^{-j\dots}$ — רק המכנה $L$ גדל פי $4$!`,
+      solutionSteps: [
+        R`ב-DFT סטנדרטי הסכום שווה $N/2 = 50$ גם אחרי ריפוד. לכן בחלוקה ב-$N=100$ מקבלים $0.5$, ואילו בחלוקה ב-$L=400$ מקבלים $50/400 = 0.125$!`
+      ]
+    },
+    {
+      id: "dft-14", module: "dft", skill: "dft-bins", arch: "T8", difficulty: 2, type: "mcq",
+      prompt: R`האם גודל ה-DFT $|X[k]|$ תמיד סימטרי ($|X[N-k]|=|X[k]|$) לכל סדרת דגימות $x[n]$?`,
+      options: [
+        R`כן, תמיד לכל סדרה`,
+        R`לא — הסימטריה הצמודה מובטחת רק עבור סדרה <strong>ממשית</strong> בזמן ($x[n]\in\mathbb{R}$)`,
+        R`רק כאשר $N$ הוא חזקה של $2$`,
+        R`רק כאשר לא מבצעים ריפוד באפסים`
+      ],
+      correctIndex: 1,
+      optionNotes: [
+        R`עבור אות מרוכב כמו $x[n]=e^{j2\pi k_0 n/N}$ מופיע רק פיק יחיד ב-$k=k_0$ ואפס ב-$N-k_0$!`,
+        "",
+        R`סימטריה צמודה תלויה בממשיות האות, לא בחזקת 2.`,
+        R`ריפוד של אות ממשי באפסים שומר על ממשיות האות ולכן גם על הסימטריה.`
+      ],
+      hint: R`חשבו על האות המרוכב $x[n] = e^{+j\frac{2\pi}{N}k_0 n}$: כמה פיקים יש ל-DFT שלו?`,
+      solutionSteps: [
+        R`רק לאות ממשי $x[n]\in\mathbb{R}$ מתקיים $X[N-k] = X^*[k] \implies |X[N-k]| = |X[k]|$.`
+      ]
+    },
+    {
+      id: "samp-08", module: "sampling", skill: "samp-fold", arch: "T5", difficulty: 3, type: "numeric",
+      prompt: R`<strong>התנגשות עם היפוך סימן (מועד ב' Q3 ב-$f_s=3200\,\mathrm{Hz}$):</strong> האות $x(t) = 0.25\sin(2\pi\cdot 400t) + 0.50\sin(2\pi\cdot 1200t) + 0.25\sin(2\pi\cdot 2000t)$ נדגם ב-$f_s=3200\,\mathrm{Hz}$. מהי האמפליטודה הכוללת המתקבלת בתדר $1200\,\mathrm{Hz}$ לאחר הדגימה?`,
+      correctAnswer: 0.25, tolerance: 0.005, unit: "",
+      mistakes: [
+        { value: 0.75, msg: R`שכחתם את היפוך הסימן של הסינוס בקיפול! ב-$f_s=3200$, $\sin(2\pi\cdot 2000t_n) = \sin(2\pi(3200-1200)t_n) = \mathbf{-\sin(2\pi\cdot 1200t_n)}$, לכן $+0.50 - 0.25 = \mathbf{0.25}$ (ולא $0.75$!).` }
+      ],
+      hint: R`בדקו מהו הסימן של $\sin(2\pi\cdot 2000\cdot n/3200) = \sin(2\pi n - 2\pi\cdot 1200 n/3200)$.`,
+      solutionSteps: [
+        R`$+0.25\sin(2\pi\cdot 2000 t_n) = -0.25\sin(2\pi\cdot 1200 t_n)$ (היפוך סימן כי סינוס פונקציה אי-זוגית!).`,
+        R`חיבור אלגברי עם הרכיב הקיים: $(+0.50 - 0.25)\sin(2\pi\cdot 1200 t_n) = \mathbf{+0.25}\sin(2\pi\cdot 1200 t_n)$.`
+      ]
+    },
+    {
+      id: "sig-07", module: "signals", skill: "sig-gcd", arch: "T1", difficulty: 2, type: "numeric",
+      prompt: R`<strong>GCD רציונלי מדויק:</strong> מהו זמן המחזור הבסיסי $T_0$ (בשניות) של סכום שני אותות בתדרים $f_1 = \frac{1}{3}\,\mathrm{Hz}$ ו-$f_2 = \frac{1}{2}\,\mathrm{Hz}$?`,
+      correctAnswer: 6, tolerance: 0.01, unit: "s",
+      mistakes: [
+        { value: 1 / 6, msg: R`$\frac{1}{6}\,\mathrm{Hz}$ הוא <strong>תדר הבסיס $f_0$</strong> — השאלה ביקשה זמן מחזור $T_0 = 1/f_0 = 6\,\mathrm{s}$!` }
+      ],
+      hint: R`מכנה משותף $D=6$: $\frac{2}{6}$ ו-$\frac{3}{6}$.`,
+      solutionSteps: [
+        R`$f_1=\frac{2}{6},\; f_2=\frac{3}{6} \implies f_0 = \frac{\mathrm{GCD}(2,3)}{6} = \frac{1}{6}\,\mathrm{Hz} \implies T_0 = 6\,\mathrm{s}$.`
+      ]
+    },
+    {
+      id: "ft-08", module: "ft", skill: "ft-pairs", arch: "T3", difficulty: 2, type: "mcq",
+      prompt: R`מה ההבדל בין $x(0)$ לבין $X(0)$ עבור האות $x(t) = 3e^{-2t}u(t)$?`,
+      options: [
+        R`הם תמיד שווים ($3$)`,
+        R`$x(0)$ הוא ערך האות בזמן $t=0$ (כאן $3$), בעוד $X(0) = \int_{-\infty}^{\infty} x(t)\,dt = 1.5$ (השטח הכולל / רכיב DC)`,
+        R`$X(0)$ הוא תמיד $0$ לכל אות דועך`,
+        R`$x(0)$ הוא השטח ו-$X(0)$ הוא הגובה בראשית`
+      ],
+      correctIndex: 1,
+      optionNotes: [
+        R`לא! כאן $x(0^+)=3$ ואילו $X(0)=\frac{3}{2}=1.5$.`,
+        "",
+        R`לא — $X(0) = \int_0^\infty 3e^{-2t}dt = 1.5 \ne 0$.`,
+        R`הפוך! $X(0)$ הוא השטח הכולל בזמן.`
+      ],
+      hint: R`הציבו $f=0$ בנוסחת התמרת פורייה $X(f) = \int_{-\infty}^{\infty} x(t)e^{-j2\pi ft}\,dt$.`,
+      solutionSteps: [
+        R`$X(0) = \int_{-\infty}^{\infty} x(t)\,dt = \frac{3}{2} = 1.5$, בעוד $x(0^+)=3$.`
+      ]
     }
   ];
 })();

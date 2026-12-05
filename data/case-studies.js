@@ -111,8 +111,8 @@ window.SP = window.SP || {};
           a: R`<strong>מלכודת סימטריה!</strong> האות אי-זוגי ($x(-t)=-x(t)$) ולכן <strong>$a_0 = 0$ ו-$a_n = 0$ לכל $n$</strong> (באינטגרציה: $\frac{2}{n\pi}[\sin(n\pi)-\sin(2n\pi)+\sin(n\pi)]=0$). מאנטי-סימטריית חצי מחזור, רק <strong>ההרמוניות האי-זוגיות</strong> (רכיבי סינוס בלבד: $b_n=\frac{8}{n\pi}$) אינן מתאפסות.` },
         { q: R`<strong>שאלה 2 (התמרת פורייה, T3):</strong> $x(t)=3e^{-2t}u(t)-2e^{-5t}u(t)+4\delta(t-1)$.`,
           a: R`$X(f)=\frac{3}{2+j2\pi f}-\frac{2}{5+j2\pi f}+4e^{-j2\pi f}$. \; $X(0)=1.5-0.4+4=\mathbf{5.1}$.` },
-        { q: R`<strong>שאלה 3 (קיפול ספקטרלי, T5+T8):</strong> $x(t)=\sin(2\pi\cdot 1200t)\cos^2(2\pi\cdot 400t)$ ב-$f_s=2500$ וב-$f_s=3200\,\mathrm{Hz}$ + טענות.`,
-          a: R`(א) $\frac{1}{4}\sin(2\pi\cdot 400t)+\frac{1}{2}\sin(2\pi\cdot 1200t)+\frac{1}{4}\sin(2\pi\cdot 2000t) \implies \mathbf{400,\; 1200,\; 2000\,\mathrm{Hz}}$. (ב) ב-$2500$ ($f_{\mathrm{N}}=1250$): $2000\to \mathbf{500\,\mathrm{Hz}}$. (ג) ב-$3200$ ($f_{\mathrm{N}}=1600$): כן! $2000\to \mathbf{1200\,\mathrm{Hz}}$ (מתנגש ב-$1200\,\mathrm{Hz}$!). (ד) <strong>טענה 1 בלבד</strong>.` }
+        { q: R`<strong>שאלה 3 (קיפול ספקטרלי עם פאזה וסימן!, T5+T8):</strong> $x(t)=\sin(2\pi\cdot 1200t)\cos^2(2\pi\cdot 400t)$ ב-$f_s=2500$ וב-$f_s=3200\,\mathrm{Hz}$ + טענות.`,
+          a: R`(א) $\frac{1}{4}\sin(2\pi\cdot 400t)+\frac{1}{2}\sin(2\pi\cdot 1200t)+\frac{1}{4}\sin(2\pi\cdot 2000t) \implies \mathbf{400,\; 1200,\; 2000\,\mathrm{Hz}}$. (ב) ב-$2500$ ($f_{\mathrm{N}}=1250$): $2000\to \mathbf{500\,\mathrm{Hz}}$ (עם היפוך סימן לסינוס: $-0.25\sin(2\pi\cdot 500t)$). (ג) ב-$3200$ ($f_{\mathrm{N}}=1600$): כן! $2000\to \mathbf{1200\,\mathrm{Hz}}$ <strong>עם היפוך סימן</strong> ($-0.25\sin$), שמתחבר אלגברית עם $+0.50\sin(2\pi\cdot 1200t)$ לתוצאה $x[n] = 0.25\sin(2\pi\frac{400}{3200}n) + \mathbf{0.25\sin(2\pi\frac{1200}{3200}n)}$! (ד) <strong>טענה 1 בלבד</strong>.` }
       ]
     },
     {
