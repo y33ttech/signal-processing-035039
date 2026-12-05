@@ -216,28 +216,37 @@ window.SP = window.SP || {};
       });
     });
 
-    /* 6. All Solved Past Quizzes & Prep Questions */
-    (SP.solvedExams || []).forEach((ex) => {
-      ex.items.forEach((it, idx) => {
-        const numGuess = idx + 1;
-        add({
-          id: `${ex.id}-${idx}`, kind: ex.title, topicId: "past-exams", source: ex.title,
-          title: stripHtml(it.q).slice(0, 110),
-          keywords: [ex.title, ex.tag, `שאלה ${numGuess}`, `q${numGuess}`, `${ex.id.includes("moed-b") ? `מועד ב ${numGuess}` : ""}`, `${ex.id.includes("moed-a") ? `מועד א ${numGuess}` : ""}`],
-          summary: it.a,
-          detail: `<p><strong>השאלה:</strong> ${it.q}</p><p><strong>פתרון מלא:</strong> ${it.a}</p>`
-        });
+    /* 6. Canonical Deduplicated Solved Past Quizzes, Prep Q1-Q7 & DFT Tutorial (Direct Jump via solId!) */
+    (SP.graphicalSolutions || []).forEach((g) => {
+      const extraKw = [g.id, g.shortLabel || "", g.shortTopic || "", g.groupTitle, g.arch, "גרף", "פתרון גרפי", g.source, g.topicId];
+      if (g.id.startsWith("moed-a-q")) extraKw.push(`מועד א ${g.id.slice(-1)}`, `שאלה ${g.id.slice(-1)}`);
+      if (g.id.startsWith("moed-b-q")) extraKw.push(`מועד ב ${g.id.slice(-1)}`, `שאלה ${g.id.slice(-1)}`);
+      if (g.id === "moed-b-q3") extraKw.push("sin cos^2", "התנגשות", "היפוך סימן");
+      if (g.id.startsWith("prep-q")) extraKw.push(`prep ${g.id.slice(-1)}`, `q${g.id.slice(-1)}`, `הכנה ${g.id.slice(-1)}`);
+      if (g.id === "tut3-dft") extraKw.push("תרגול 3", "15", "85", "ריפוד", "נייקוויסט");
+      add({
+        id: `gs-${g.id}`,
+        solId: g.id,
+        kind: `פתרון גרפי (${g.arch})`,
+        topicId: "past-exams",
+        source: g.source,
+        title: g.title,
+        keywords: extraKw,
+        summary: g.quickAnswer,
+        detail: `${g.question}<hr>${g.derivation}`
       });
     });
 
-    /* 6b. All 16 Structured Graphical Solutions */
-    (SP.graphicalSolutions || []).forEach((g) => {
-      add({
-        id: `gs-${g.id}`, kind: `פתרון גרפי (${g.arch})`, topicId: "past-exams", source: g.source,
-        title: g.title,
-        keywords: [g.id, g.groupTitle, g.arch, "גרף", "פתרון גרפי", g.source, g.topicId],
-        summary: g.quickAnswer,
-        detail: `${g.question}<hr>${g.derivation}`
+    /* 6b. Unique Mock-2026 items not duplicated in graphicalSolutions */
+    (SP.solvedExams || []).filter((ex) => ex.id === "sol-mock-2026").forEach((ex) => {
+      ex.items.forEach((it, idx) => {
+        add({
+          id: `${ex.id}-${idx}`, kind: ex.title, topicId: "past-exams", source: ex.title,
+          title: stripHtml(it.q).slice(0, 110),
+          keywords: [ex.title, ex.tag],
+          summary: it.a,
+          detail: `<p><strong>השאלה:</strong> ${it.q}</p><p><strong>פתרון מלא:</strong> ${it.a}</p>`
+        });
       });
     });
 

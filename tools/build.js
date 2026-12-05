@@ -14,17 +14,18 @@ for (const f of [
   "data/curriculum.js",
   "data/workflows.js",
   "data/case-studies.js",
+  "data/solution-graphs.js",
   "data/questions.js",
   "data/exam.js",
   "data/lessons.js"
 ]) {
   vm.runInContext(read(f), ctx, { filename: f });
 }
-const { modules, workflows, caseStudies, questions, lessons } = ctx.window.SP;
+const { modules, workflows, caseStudies, graphicalSolutions, questions, mockExams, lessons } = ctx.window.SP;
 
 const parts = [
-  `<h1>עיבוד אותות לדיאגנוסטיקה ותנודות (035039) — עותק סטטי</h1>`,
-  `<p>קורס אינטראקטיבי + חדר בוחן חומר פתוח (עד כולל DFT): ${modules.length} מודולים, ${lessons.length} שיעורים מודרכים, ${workflows.length} אלגוריתמי פתרון, ${caseStudies.length} מקרי בוחן ו-${questions.length} שאלות תרגול.</p>`
+  `<h1>עיבוד אותות לדיאגנוסטיקה ותנודות (035039) — עותק סטטי v1.0</h1>`,
+  `<p>קורס אינטראקטיבי + חדר בוחן חומר פתוח (עד כולל DFT): ${modules.length} מודולים, ${lessons.length} שיעורים מודרכים, ${workflows.length} אלגוריתמי פתרון, ${(graphicalSolutions || []).length} פתרונות גרפיים, ${(mockExams || []).length} בחנים מדמים ו-${questions.length} שאלות תרגול.</p>`
 ];
 
 for (const m of modules) {
@@ -43,4 +44,16 @@ if (i0 < 0 || i1 < 0) throw new Error("Missing STATIC-CONTENT markers in index.h
 
 const updated = html.slice(0, i0 + START.length) + "\n    " + parts.join("\n    ") + "\n    " + html.slice(i1);
 fs.writeFileSync(idxPath, updated, "utf8");
-console.log(`build.js OK: wrote static fallback (${modules.length} modules, ${lessons.length} lessons, ${questions.length} questions).`);
+
+// Sync dynamic counts in START-HERE.html automatically so they can NEVER drift!
+const shPath = path.join(ROOT, "START-HERE.html");
+if (fs.existsSync(shPath)) {
+  const sh = read("START-HERE.html");
+  const csStart = "<!-- COUNT-SUMMARY -->", csEnd = "<!-- /COUNT-SUMMARY -->";
+  const a0 = sh.indexOf(csStart), a1 = sh.indexOf(csEnd);
+  if (a0 >= 0 && a1 > a0) {
+    const summary = `${modules.length} מודולים, ${lessons.length} שיעורים מודרכים, 4 מעבדות Canvas אינטראקטיביות, ${questions.length} שאלות תרגול (כולל 6 שאלות גרפים), ${(graphicalSolutions || []).length} פתרונות גרפיים ו-${(mockExams || []).length} בחנים מדמים מלאים עם מחוון ניקוד.`;
+    fs.writeFileSync(shPath, sh.slice(0, a0 + csStart.length) + summary + sh.slice(a1), "utf8");
+  }
+}
+console.log(`build.js OK: synced static fallback & START-HERE.html (${modules.length} modules, ${lessons.length} lessons, ${questions.length} questions, ${(graphicalSolutions || []).length} graphical solutions).`);

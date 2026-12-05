@@ -554,7 +554,31 @@ details.sp-acc[open] summary { margin-bottom: 10px; padding-bottom: 8px; border-
 .sol-mode-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   padding: 10px 14px; border-radius: 12px; background: var(--card); border: 1.5px solid var(--border);
+  margin-bottom: 12px;
+}
+.sol-nav-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 7px;
   margin-bottom: 14px;
+}
+.sol-nav-pill {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 8px 10px; border-radius: 9px; border: 1.5px solid var(--border);
+  background: var(--card); color: var(--text); cursor: pointer; font-family: inherit;
+  text-align: right; transition: 0.12s;
+}
+.sol-nav-pill:hover { border-color: var(--sigA); background: var(--blue-bg); }
+.sol-nav-pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.sol-nav-pill .pill-top { font-weight: 800; font-size: 0.85rem; }
+.sol-nav-pill .pill-sub { font-size: 0.75rem; color: var(--text-dim); }
+.sol-nav-pill.active .pill-sub { color: var(--marker); }
+.sol-inner-tabs {
+  display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 12px;
+  padding-bottom: 8px; border-bottom: 1px solid var(--border);
+}
+.offline-dl-card {
+  border: 2px solid var(--sigA); background: var(--blue-bg); border-radius: 14px;
+  padding: 16px 20px; margin: 18px 0; display: flex; align-items: center;
+  justify-content: space-between; gap: 14px; flex-wrap: wrap;
 }
 
 /* ---------- Responsive ---------- */

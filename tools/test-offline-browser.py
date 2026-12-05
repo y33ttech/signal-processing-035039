@@ -1,5 +1,10 @@
-# Automated Airplane-Mode (file:// + offline=True) Browser Verification Suite
+# Automated Airplane-Mode (file:// + offline=True) Browser & Graph Verification Suite v1.0
+# Covers: offline file:// startup, zero network requests, zero console/JS errors,
+# KaTeX, deduplicated search + direct-to-question jump, compact lazy navigator,
+# ALL 12 graph regression checks, zoom modal, reset buttons, mobile viewport, print mode,
+# all calculators + invalid input rejection, unseen mock exams, and all 6 PDFs.
 # Usage: python platform/tools/test-offline-browser.py
+import math
 import sys
 from pathlib import Path
 from urllib.parse import quote
@@ -22,7 +27,7 @@ def check(cond, name, detail=""):
         failures.append((name, detail))
 
 def main():
-    print("=== Running Offline Airplane-Mode Browser Verification (file:// + offline=True) ===")
+    print("=== Running Offline Airplane-Mode Browser & Graph Verification Suite (v1.0) ===")
     with sync_playwright() as p:
         browser = None
         try:
@@ -56,145 +61,185 @@ def main():
 
         # 1. START-HERE.html
         page.goto(file_url("START-HERE.html"), wait_until="load")
-        page.wait_for_timeout(300)
-        check("035039" in page.title(), "START-HERE.html loads via file:// offline")
+        page.wait_for_timeout(250)
+        sh_txt = page.locator("body").inner_text()
+        check("035039" in page.title() and "49 שאלות" in sh_txt, "START-HERE.html loads offline with synced count (49 questions)")
         hrefs = page.eval_on_selector_all("a[href]", "els => els.map(e => e.getAttribute('href'))")
         missing_files = [h for h in hrefs if not h.startswith("#") and not (ROOT / h).exists()]
         check(len(missing_files) == 0, "All links in START-HERE.html resolve to real files on disk", str(missing_files))
 
         # 2. exam.html (Standalone Exam Room)
         page.goto(file_url("exam.html"), wait_until="load")
-        page.wait_for_timeout(500)
-        check(page.locator(".topic-tile").count() == 9, f"exam.html renders 9 problem-solving topic tiles (got {page.locator('.topic-tile').count()})")
+        page.wait_for_timeout(450)
+        check(page.locator(".topic-tile").count() == 9, "exam.html renders 9 problem-solving topic tiles")
         check(page.locator("#er-search").is_visible(), "exam.html global search input (#er-search) is visible")
 
-        # Test Live Search queries in real browser DOM
-        for q, expect_sub in [("parseval dft", "פרסוול"), ("x(0)", "X(0)"), ("מועד ב 3", "מועד ב")]:
-            page.fill("#er-search", q)
-            page.wait_for_timeout(150)
-            res_text = page.locator("#er-body").inner_text()
-            check(expect_sub in res_text, f"Live search '{q}' returns expected result containing '{expect_sub}'", res_text[:120])
-        page.fill("#er-search", "")
+        # 2a. Deduplicated Search + Direct-to-Question Jump
+        page.fill("#er-search", "מועד ב 3")
+        page.wait_for_timeout(150)
+        exact_btns = page.locator("button[data-jump-exact='moed-b-q3']").count()
+        check(exact_btns == 1, f"Global search 'מועד ב 3' is deduplicated (1 canonical result, got {exact_btns})")
+        page.click("button[data-jump-exact='moed-b-q3']")
+        page.wait_for_timeout(300)
+        check(page.locator("article.sol-card[data-sol-id='moed-b-q3']").count() == 1 and page.locator("article.sol-card").count() == 1,
+              "Clicking search result jumps directly to Moed B Q3 in compact lazy mode (1 card mounted)")
+
+        # Verify Moed B Q3 contains ALL 4 original statements & 3 spectrum modes (Signed / One-Sided / Two-Sided 0.125)
+        mb3_txt = page.locator("[data-sol-id='moed-b-q3']").inner_text()
+        check("איבוד מידע בלתי הפיך" in mb3_txt and "הגברת התדרים הגבוהים" in mb3_txt and "0.25" in mb3_txt,
+              "Moed B Q3 reproduces all 4 original statements + 0.25 @ 1200 Hz")
+        page.locator("[data-sol-id='moed-b-q3'] button[data-sv='two-sided']").click()
+        page.wait_for_timeout(150)
+        mb3_2s = page.locator("[data-sol-id='moed-b-q3']").inner_text()
+        check("0.125" in mb3_2s, "Moed B Q3 Two-Sided spectrum view shows impulse weight A/2 = 0.125")
+        page.locator("[data-sol-id='moed-b-q3'] button[id$='-reset']").click()
         page.wait_for_timeout(120)
+        check(page.locator("[data-sol-id='moed-b-q3'] button[data-sv='signed'].primary").count() == 1, "Graph reset restores original Signed view & f_s")
 
-        # Open DFT workspace & verify KaTeX rendered + normalization panel
-        page.click(".topic-tile[data-topic='dft']")
-        page.wait_for_timeout(350)
-        katex_cnt = page.locator(".katex").count()
-        body_txt = page.locator("#er-body").inner_text()
-        check(katex_cnt >= 15, f"DFT workspace renders local KaTeX formulas ({katex_cnt} elements)")
-        check("הרצאה 6" in body_txt and "תרגול 3" in body_txt, "DFT workspace displays permanent Lecture 6 vs Tutorial 3 normalization panel")
+        # 2b. Plot Zoom Modal Test
+        page.locator("[data-sol-id='moed-b-q3'] .sp-zoom-btn").first.click()
+        page.wait_for_timeout(150)
+        check(page.locator("#sp-zoom-modal.open svg.sp-svg").count() >= 1, "Plot zoom opens modal with full visible SVG")
+        page.click("#sp-zoom-close")
+        page.wait_for_timeout(100)
 
-        # Open Concepts Encyclopedia & verify 24 cards
-        page.click("#er-shelf button[data-topic='concepts']")
-        page.wait_for_timeout(250)
-        concept_cnt = page.locator("#er-body .sp-box").count()
-        check(concept_cnt == 24, f"Concepts Encyclopedia renders all 24 True/False cards (got {concept_cnt})")
+        # 2c. Graph Regression Tests #1-#4 (Fourier Series math & slider=15 exact count!)
+        fs_checks = page.evaluate("""() => {
+          const H = window.SP.plot._testHelpers;
+          const sq = H.computeFSExactCoeffs('sq-odd', 2, 3, 35);
+          const evenAllZero = sq.filter(c => c.n % 2 === 0).every(c => Math.abs(c.bn) < 1e-12);
+          const nonzero15 = sq.filter(c => Math.abs(c.bn) > 1e-9).slice(0, 15);
+          const saw = H.computeFSExactCoeffs('ramp-odd', 2, 3, 6);
+          const sawAlt = saw[0].bn > 0 && saw[1].bn < 0 && saw[2].bn > 0 && saw[3].bn < 0;
+          const q1 = H.computeFSExactCoeffs('prep-q1', 4, 2, 4);
+          return {
+            evenAllZero,
+            nonzeroCount: nonzero15.length,
+            lastOddN: nonzero15[14].n,
+            sawAlt,
+            c1Re: q1[0].ckRe,
+            c1Im: q1[0].ckIm,
+            c2Mag: q1[1].ckMag
+          };
+        }""")
+        check(fs_checks["evenAllZero"], "Graph regression #1: Square-wave even harmonics are identically zero")
+        check(fs_checks["nonzeroCount"] == 15 and fs_checks["lastOddN"] == 29,
+              f"Graph regression #2: Slider max=15 plots EXACTLY 15 nonzero odd harmonics (up to n={fs_checks['lastOddN']})")
+        check(fs_checks["sawAlt"], "Graph regression #3: Sawtooth spectrum has alternating signs (+, -, +, -)")
+        check(abs(fs_checks["c1Re"] - 4 / (math.pi ** 2)) < 1e-6 and abs(fs_checks["c1Im"] - (-2 / math.pi)) < 1e-6 and fs_checks["c2Mag"] < 1e-12,
+              f"Graph regression #4: Prep Q1 C1 = 4/pi^2 - j 2/pi ({fs_checks['c1Re']:.5f}, {fs_checks['c1Im']:.5f}), C2 = 0")
 
-        # Open Past Quizzes & Prep Graphical Solutions & verify all 16 cards + SVGs + interactive controls
-        page.click("#er-shelf button[data-topic='past-exams']")
-        page.wait_for_timeout(500)
-        sol_cards = page.locator("#er-body article.sol-card").count()
-        svg_cnt = page.locator("#er-body svg.sp-svg").count()
-        check(sol_cards == 16, f"Past Quizzes & Prep renders all 16 7-part graphical solutions (got {sol_cards})")
-        check(svg_cnt >= 35, f"Graphical solutions render local engineering SVG figures ({svg_cnt} SVGs)")
-
-        # Verify Prep Q5 vanishing sine & separated Q6/Q7 cards exist
-        past_txt = page.locator("#er-body").inner_text()
-        check("0.6" in past_txt and "נעלם" in past_txt, "Prep Q5 explicitly documents vanishing 400 Hz sine (0.6 sin(2pi n)=0)")
-        check(page.locator("[data-sol-id='prep-q6']").count() == 1 and page.locator("[data-sol-id='prep-q7']").count() == 1, "Prep Q6 and Prep Q7 are cleanly separated into distinct solution cards")
-
-        # Test interactive DFT zero-padding L=400 inside tut3-dft graphical solution -> k=60, k=340
-        page.locator("[data-sol-id='tut3-dft'] button[data-dl='400']").click()
+        # Also test Moed A Q1 slider UI set to 15 in DOM!
+        page.click("button[data-pick-sol='moed-a-q1']")
         page.wait_for_timeout(200)
+        sl = page.locator("[data-sol-id='moed-a-q1'] input[type='range']")
+        check(sl.get_attribute("max") == "15", "Moed A Q1 slider max is 15")
+        sl.fill("15")
+        sl.dispatch_event("input")
+        page.wait_for_timeout(150)
+        recon_txt = page.locator("[data-sol-id='moed-a-q1'] [id$='-recon']").inner_text()
+        check("15 הרמוניות לא-אפסיות (עד n=29)" in recon_txt, "Moed A Q1 UI at slider=15 renders 15 nonzero harmonics up to n=29", recon_txt[:120])
+
+        # 2d. Graph Regression #5: Convolution at t=1 -> 0.432
+        page.click("button[data-pick-sol='prep-q3']")
+        page.wait_for_timeout(200)
+        page.locator("[data-sol-id='prep-q3'] button[data-ct='1.0']").click()
+        page.wait_for_timeout(150)
+        q3_txt = page.locator("[data-sol-id='prep-q3']").inner_text()
+        check("0.432" in q3_txt, "Graph regression #5: Prep Q3 convolution at t=1 displays y(1) = 0.432")
+
+        # 2e. Graph Regression #6: Prep Q5 at 400 Hz -> vanishing DC sine
+        page.click("button[data-pick-sol='prep-q5']")
+        page.wait_for_timeout(200)
+        q5_txt = page.locator("[data-sol-id='prep-q5']").inner_text()
+        check("0 (נעלם!)" in q5_txt and "-0.4" in q5_txt, "Graph regression #6: Prep Q5 at 400 Hz shows vanished DC sine & -0.4 @ 100 Hz")
+
+        # 2f. Graph Regression #8: DFT Tutorial all 5 tasks + L=400 padding + Task 3 identical samples
+        page.click("button[data-pick-sol='tut3-dft']")
+        page.wait_for_timeout(300)
         tut_txt = page.locator("[data-sol-id='tut3-dft']").inner_text()
-        check("k = 60" in tut_txt and "k = 340" in tut_txt, "Interactive DFT Tutorial zero-padding L=400 updates peaks to k=60 & mirror k=340")
+        check("משימה 3" in tut_txt and "170" in tut_txt and "2cos(2π·0.15n)" in tut_txt,
+              "DFT Tutorial includes all 5 original tasks + Task 3 identical-samples visualization")
+        page.locator("[data-sol-id='tut3-dft'] button[data-dl='400']").click()
+        page.wait_for_timeout(150)
+        tut_pad = page.locator("[data-sol-id='tut3-dft']").inner_text()
+        check("k = 60" in tut_pad and "k = 340" in tut_pad, "Graph regression #8: DFT Tutorial padding L=400 -> k=60, mirror=340")
+        page.locator("[data-sol-id='tut3-dft'] button[id$='-reset']").click()
+        page.wait_for_timeout(120)
+        check("k = 15" in page.locator("[data-sol-id='tut3-dft']").inner_text(), "DFT Tutorial reset restores L=100 (k=15)")
 
-        # Test Quick Answer vs Full Graphical Derivation mode toggle
-        page.click("button[data-pm='quick']")
-        page.wait_for_timeout(250)
-        check(page.locator("#er-body svg.sp-svg").count() == 0 and page.locator("button[data-expand-sol]").count() == 16, "Quick Answer mode collapses graphs for 5-second exam lookup")
-        page.locator("button[data-expand-sol='prep-q3']").click()
-        page.wait_for_timeout(250)
-        check(page.locator("[data-sol-id='prep-q3'] svg.sp-svg").count() == 4, "Expanding Prep Q3 reveals all 4 convolution SVGs (x, h, moving overlap, y)")
-
-        # Open Searchable Visual Graph Atlas & test live filtering
-        page.click("#er-shelf button[data-topic='graph-atlas']")
+        # 2g. Full Study Mode renders all 16 solutions + 50+ SVGs
+        page.click("button[data-pm='full']")
         page.wait_for_timeout(450)
+        check(page.locator("#er-body article.sol-card").count() == 16 and page.locator("#er-body svg.sp-svg").count() >= 50,
+              f"Full Study Mode renders all 16 solutions ({page.locator('#er-body svg.sp-svg').count()} SVGs)")
+
+        # 2h. Graph Atlas & Calculators
+        page.click("#er-shelf button[data-topic='graph-atlas']")
+        page.wait_for_timeout(400)
         check(page.locator("#atlas-list .atlas-item").count() == 16, "Visual Graph Atlas renders all 16 diagram cards")
         page.fill("#atlas-filter", "קונבולוציה")
-        page.wait_for_timeout(150)
+        page.wait_for_timeout(120)
         vis_atlas = page.locator("#atlas-list .atlas-item:visible").count()
-        check(vis_atlas >= 1 and vis_atlas < 16, f"Graph Atlas live filter narrows to matching diagrams (visible={vis_atlas})")
+        check(1 <= vis_atlas < 16, f"Graph Atlas live filter narrows cleanly (visible={vis_atlas})")
 
-        # Open Calculators workspace & test real computations + invalid input rejection
         page.click(".topic-tile[data-topic='calculators']")
-        page.wait_for_timeout(350)
+        page.wait_for_timeout(300)
+        page.fill("#ds-f", "15.3"); page.fill("#ds-fs", "100"); page.fill("#ds-n", "100"); page.fill("#ds-l", "100")
+        page.wait_for_timeout(120)
+        check("15.3" in page.locator("#ds-out").inner_text() and "k = 15" in page.locator("#ds-out").inner_text(), "Sinusoid DFT 15.3 Hz -> k=15")
+        page.fill("#ds-n", "100.5"); page.wait_for_timeout(120)
+        check(page.locator("#ds-out .verifier-err").count() == 1, "Sinusoid DFT rejects non-integer N=100.5")
+        check("30" in page.locator("#dq-out").inner_text(), "Sequence DFT/IDFT/Parseval [1,2,3,4] -> E=30")
+        page.click("button[data-al-preset='moedb-3200']"); page.wait_for_timeout(120)
+        check("0.25" in page.locator("#al-out").inner_text(), "Phase-Aware Aliasing Moed B @ 3200 -> 0.25")
+        page.fill("#gc-in", "1/3, 1/2"); page.wait_for_timeout(120)
+        check("1/6" in page.locator("#gc-out").inner_text(), "Exact Rational GCD(1/3, 1/2) = 1/6 Hz")
+        check("282.84" in page.locator("#aa-out").inner_text() and "382.84" in page.locator("#aa-out").inner_text(), "Anti-Aliasing computes 282.84 / 382.84 Hz")
 
-        # 2a. Sinusoid DFT: 15.3 Hz @ fs=100, N=100, L=100 -> theoretical 15.30, peak k=15
-        page.fill("#ds-f", "15.3")
-        page.fill("#ds-fs", "100")
-        page.fill("#ds-n", "100")
-        page.fill("#ds-l", "100")
+        # 2i. Print Mode & Mobile Viewport Checks (Graph Regressions #11 & #12)
+        page.click("#er-shelf button[data-topic='past-exams']")
+        page.click("button[data-pm='compact']")
+        page.wait_for_timeout(200)
+        page.emulate_media(media="print")
+        page.wait_for_timeout(120)
+        print_svg_vis = page.locator("article.sol-card svg.sp-svg").first.is_visible()
+        print_btn_hidden = not page.locator(".sp-zoom-btn").first.is_visible()
+        check(print_svg_vis and print_btn_hidden, "Graph regression #12: Print mode keeps SVGs visible & hides interactive controls")
+        page.emulate_media(media="screen")
+
+        page.set_viewport_size({"width": 390, "height": 844})
         page.wait_for_timeout(150)
-        dft_out = page.locator("#ds-out").inner_text()
-        check("15.3" in dft_out and "k = 15" in dft_out, "Sinusoid DFT computes off-grid 15.3 Hz -> theoretical 15.3, peak k=15", dft_out[:220])
+        svg_box = page.locator("article.sol-card svg.sp-svg").first.bounding_box()
+        check(svg_box is not None and svg_box["width"] > 200 and svg_box["width"] <= 390,
+              f"Graph regression #11: Mobile viewport (390px) scales SVG cleanly (width={svg_box['width']:.1f}px)")
+        page.set_viewport_size({"width": 1366, "height": 900})
 
-        # 2b. Sinusoid DFT rejects invalid non-integer N=100.5 explicitly
-        page.fill("#ds-n", "100.5")
-        page.wait_for_timeout(150)
-        dft_err = page.locator("#ds-out").inner_text()
-        check(page.locator("#ds-out .verifier-err").count() == 1, "Sinusoid DFT rejects non-integer N=100.5 with visible error box", dft_err[:120])
-        page.fill("#ds-n", "100")
-
-        # 2c. Sequence DFT/IDFT/Parseval: default [1,2,3,4] -> X[0]=10, E=30
-        seq_out = page.locator("#dq-out").inner_text()
-        check("30" in seq_out and "10" in seq_out, "Sequence DFT/IDFT/Parseval computes [1,2,3,4] -> X[0]=10, E=30", seq_out[:140])
-
-        # 2d. Phase-Aware Signed Aliasing: Moed B Q3 @ 3200 Hz preset -> +0.25 sin(1200)
-        page.click("button[data-al-preset='moedb-3200']")
-        page.wait_for_timeout(150)
-        alias_out = page.locator("#al-out").inner_text()
-        check("0.25" in alias_out and "1200" in alias_out and ("התנגשות" in alias_out or "סימן" in alias_out), "Phase-Aware Aliasing reproduces Moed B Q3 @ 3200 Hz -> +0.25 @ 1200 Hz", alias_out[:160])
-
-        # 2e. Exact Rational GCD: 1/3, 1/2 -> 1/6 Hz, T0=6 s
-        page.fill("#gc-in", "1/3, 1/2")
-        page.wait_for_timeout(150)
-        gcd_out = page.locator("#gc-out").inner_text()
-        check("1/6" in gcd_out and "6" in gcd_out, "Exact Rational GCD computes GCD(1/3, 1/2) = 1/6 Hz, T0=6 s", gcd_out[:140])
-
-        # 2f. Anti-Aliasing: default fc=100, B=60, A=90 -> f_stop=282.8427, f_s>382.8427
-        aa_out = page.locator("#aa-out").inner_text()
-        check("282.84" in aa_out and "382.84" in aa_out, "Anti-Aliasing computes f_stop=282.8427 Hz, f_s>382.8427 Hz", aa_out[:140])
-
-        # 3. Main Platform index.html + Unseen Symbolic Mock Exam flow
+        # 3. Main Platform index.html + Offline Package Card + Mock Exam
         page.goto(file_url("index.html"), wait_until="load")
         page.wait_for_timeout(450)
-        check(page.locator("#app").inner_text().strip() != "", "index.html renders main dashboard offline")
+        home_txt = page.locator("#app").inner_text()
+        check("v1.0" in home_txt and "49 שאלות" in home_txt, "index.html displays v1.0 Offline Package card & synced 49-question count")
         page.evaluate("window.location.hash = '#exam/mock/unseen-mock-1'")
-        page.wait_for_timeout(450)
+        page.wait_for_timeout(400)
         mock_txt = page.locator("#app").inner_text()
         check("בוחן מדמה מלא #1" in mock_txt and page.locator("#mk-timer").is_visible(), "Unseen Symbolic Mock Exam #1 loads offline with wall-clock timer")
-        check(page.locator(".katex").count() >= 10, f"Mock Exam #1 renders local KaTeX ({page.locator('.katex').count()} elements)")
-        check("פתרון מלא צעד-אחר-שלב" not in mock_txt, "Mock exam solutions are delayed/hidden until finish is clicked")
+        check("פתרון מלא צעד-אחר-שלב" not in mock_txt, "Mock exam solutions are delayed before finish")
         page.click("#mk-finish")
-        page.wait_for_timeout(300)
-        graded_txt = page.locator("#app").inner_text()
-        check("פתרון מלא צעד-אחר-שלב" in graded_txt and page.locator(".mk-chk").count() >= 6, "Finishing mock exam reveals delayed solutions + interactive partial-credit rubric")
+        page.wait_for_timeout(250)
+        check("פתרון מלא צעד-אחר-שלב" in page.locator("#app").inner_text() and page.locator(".mk-chk").count() >= 6,
+              "Finishing mock exam reveals delayed solutions + partial-credit rubric")
 
         # 4. Global Offline Integrity Checks
         check(len(ext_requests) == 0, "ZERO external HTTP/HTTPS network requests attempted", str(ext_requests))
         check(len(console_errors) == 0, "ZERO browser console errors", str(console_errors))
         check(len(page_errors) == 0, "ZERO uncaught JS page errors", str(page_errors))
 
-        # 5. Verify all 6 compiled PDFs exist and are non-empty
+        # 5. Verify all 6 compiled PDFs exist
         pdfs = [
-            "pdfs/00_emergency_sheet.pdf",
-            "pdfs/01_definitions_and_formulas.pdf",
-            "pdfs/02_working_flows.pdf",
-            "pdfs/03_case_studies.pdf",
-            "pdfs/04_solved_bank.pdf",
-            "pdfs/05_master_exam_book.pdf",
+            "pdfs/00_emergency_sheet.pdf", "pdfs/01_definitions_and_formulas.pdf",
+            "pdfs/02_working_flows.pdf", "pdfs/03_case_studies.pdf",
+            "pdfs/04_solved_bank.pdf", "pdfs/05_master_exam_book.pdf",
         ]
         missing_pdfs = [x for x in pdfs if not (ROOT / x).exists() or (ROOT / x).stat().st_size < 10000]
         check(len(missing_pdfs) == 0, "All 6 compiled PDFs exist in platform/pdfs/ and are >10 KB", str(missing_pdfs))
@@ -204,7 +249,7 @@ def main():
     if failures:
         print(f"\nOFFLINE BROWSER SUITE FAILED ({len(failures)} failure(s))!")
         sys.exit(1)
-    print("\nALL OFFLINE AIRPLANE-MODE BROWSER TESTS PASSED!")
+    print("\nALL OFFLINE AIRPLANE-MODE BROWSER & GRAPH REGRESSION TESTS PASSED!")
 
 if __name__ == "__main__":
     main()

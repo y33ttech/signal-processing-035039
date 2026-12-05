@@ -244,8 +244,12 @@ window.SP = window.SP || {};
 
   function renderFourierSeriesWidget(container, cfg) {
     const initM = cfg.defaultHarmonics || 3;
-    const maxN = cfg.maxHarmonics || 25;
+    const sliderMax = cfg.sliderMax || 15;
+    // Generate enough raw harmonics so even odd-only waveforms (1,3,5,...) have >= sliderMax nonzero harmonics!
+    const maxN = Math.max(cfg.maxHarmonics || 40, sliderMax * 2 + 2);
     const allCoeffs = computeFSExactCoeffs(cfg.kind, cfg.T, cfg.A, maxN);
+    const allNonzero = allCoeffs.filter((c) => Math.abs(c.an) > 1e-9 || Math.abs(c.bn) > 1e-9);
+    const effectiveMaxM = Math.min(sliderMax, allNonzero.length);
     const omega0 = (2 * Math.PI) / cfg.T;
     const ymax = cfg.ymax || (cfg.kind === "ramp-odd" ? cfg.A * (cfg.T / 2) * 1.3 : cfg.A * 1.4);
 
@@ -289,7 +293,7 @@ window.SP = window.SP || {};
       }
 
       if (showApproxM) {
-        const nonzero = allCoeffs.filter((c) => Math.abs(c.an) > 1e-9 || Math.abs(c.bn) > 1e-9).slice(0, showApproxM);
+        const nonzero = allNonzero.slice(0, showApproxM);
         const approxPts = [];
         let peakVal = 0;
         for (let i = 0; i <= 420; i++) {
@@ -300,9 +304,12 @@ window.SP = window.SP || {};
           approxPts.push([t, val]);
         }
         layers += polyline(approxPts, g.sx, g.sy, "svg-line-accent");
+        const maxHarmIdx = nonzero.length ? nonzero[nonzero.length - 1].n : 0;
         if (cfg.kind === "sq-odd" || cfg.kind === "sq-even") {
           const overshootPct = ((peakVal - cfg.A) / (2 * cfg.A)) * 100;
-          layers += `<text x="${(g.pad.l + 8).toFixed(1)}" y="${(g.pad.t + 16).toFixed(1)}" class="svg-callout" fill="#b42318">Gibbs peak ≈ ${fmt(peakVal, 2)} (חריגה ${fmt(overshootPct, 1)}% מהקפיצה)</text>`;
+          layers += `<text x="${(g.pad.l + 8).toFixed(1)}" y="${(g.pad.t + 16).toFixed(1)}" class="svg-callout" fill="#b42318">${nonzero.length} הרמוניות לא-אפסיות (עד n=${maxHarmIdx}) · Gibbs ≈ ${fmt(peakVal, 2)} (${fmt(overshootPct, 1)}%)</text>`;
+        } else {
+          layers += `<text x="${(g.pad.l + 8).toFixed(1)}" y="${(g.pad.t + 16).toFixed(1)}" class="svg-callout" fill="#b42318">${nonzero.length} הרמוניות לא-אפסיות (עד n=${maxHarmIdx})</text>`;
         }
       } else if (cfg.symmetryLabel) {
         layers += `<text x="${(g.pad.l + 8).toFixed(1)}" y="${(g.pad.t + 16).toFixed(1)}" class="svg-callout" fill="#0f766e">${esc(cfg.symmetryLabel)}</text>`;
@@ -356,7 +363,7 @@ window.SP = window.SP || {};
           <div class="sp-fig-actions">
             <label style="font-size:0.84rem;display:flex;align-items:center;gap:6px">
               <span>הרמוניות לא-אפסיות: <strong id="${uid}-mval">${initM}</strong></span>
-              <input type="range" id="${uid}-slider" min="1" max="15" value="${initM}" style="width:120px">
+              <input type="range" id="${uid}-slider" min="1" max="${effectiveMaxM}" value="${initM}" style="width:120px">
             </label>
             <button type="button" class="btn sm" id="${uid}-reset">איפוס לשאלה</button>
             <button type="button" class="btn sm sp-zoom-btn">הגדל</button>
@@ -518,13 +525,14 @@ window.SP = window.SP || {};
     const uid = "alw-" + Math.random().toString(36).slice(2, 8);
     const defaultFs = cfg.samplingRates[0];
     let curFs = defaultFs;
+    let specView = "signed"; // "signed" | "one-sided" | "two-sided"
 
     function buildContent(fs) {
       const res = math.analyzeAliasing(cfg.components, fs);
       const maxOrigF = Math.max(fs * 0.65, ...cfg.components.map((c) => c.f)) * 1.12;
       const maxAmp = Math.max(0.5, ...cfg.components.map((c) => Math.abs(c.amp)), ...(res.ok ? res.combined.map((c) => Math.abs(c.amp)) : [0.5])) * 1.32;
-      const isSigned = cfg.signedAxis !== false;
-      const ymin = isSigned ? -maxAmp : -maxAmp * 0.12;
+      const isSigned = specView === "signed" && cfg.signedAxis !== false;
+      const ymin = isSigned ? -maxAmp : -maxAmp * 0.1;
 
       // Step 1: Original positive-frequency components + Nyquist boundary
       const g1 = makeSvg({
@@ -554,23 +562,63 @@ window.SP = window.SP || {};
         return `<tr><td class="ltr">${fmt(r.f, 1)} Hz</td><td class="ltr"><strong>${fmt(r.fAlias, 1)} Hz</strong></td><td class="ltr">${signedCoeff}</td><td>${status}</td></tr>`;
       }).join("");
 
-      // Step 3: Final sampled signed spectrum in [0, f_N]
-      const g3 = makeSvg({
-        xlim: [0, fs / 2 * 1.12], ylim: [ymin, maxAmp],
-        xlabel: "תדר מדוגם [Hz] בתחום הבסיס [0, f_s/2]",
-        ylabel: cfg.ylabel || "מקדם סופי (עם סימן)",
-        title: `שלב 3 — ספקטרום דגום סופי (לאחר חיבור אלגברי/וקטורי של התנגשויות)`,
-        height: 205
-      });
-      let l3 = nyquistLine(fs / 2, fs / 2 * 1.12, g3.sx, g3.pad, g3.ph, `f_N = ${fmt(fs / 2, 1)} Hz`);
-      for (const c of res.combined) {
-        const isSinDom = Math.abs(c.sinCoef) >= Math.abs(c.cosCoef);
-        const signedVal = isSinDom ? c.sinCoef : c.cosCoef;
-        const col = c.cancelled ? "#94a3b8" : c.collision ? "#0f766e" : "#1d4ed8";
-        const lbl = c.cancelled ? `0 (${fmt(c.fAlias, 0)}Hz נעלם)` : `${signedVal >= 0 ? "+" : ""}${fmt(signedVal, 3)} (${fmt(c.fAlias, 0)}Hz)`;
-        l3 += stemSvg(c.fAlias, c.cancelled ? 0 : signedVal, g3.sx, g3.sy, col, lbl);
+      // Step 3: Final sampled spectrum in selected representation (signed | one-sided | two-sided)
+      let svg3 = "", cap3 = "";
+      if (specView === "two-sided") {
+        const fHalf = fs / 2 * 1.12;
+        const ymax2 = Math.max(0.3, ...res.combined.map((c) => c.amp * (c.atDC ? 1 : 0.5))) * 1.35;
+        const g3 = makeSvg({
+          xlim: [-fHalf, fHalf], ylim: [0, ymax2],
+          xlabel: "תדר f [Hz] (ספקטרום דו-צדדי [-f_N, +f_N])",
+          ylabel: "משקל הלם |X| (A/2)",
+          title: `שלב 3 — ספקטרום דו-צדדי (משקלי הלמי פורייה A/2 ב-±f)`,
+          height: 205
+        });
+        let l3 = `<line x1="${g3.sx(fs / 2).toFixed(1)}" y1="${g3.pad.t}" x2="${g3.sx(fs / 2).toFixed(1)}" y2="${(g3.pad.t + g3.ph).toFixed(1)}" stroke="#b42318" stroke-dasharray="4,3"/>`;
+        l3 += `<line x1="${g3.sx(-fs / 2).toFixed(1)}" y1="${g3.pad.t}" x2="${g3.sx(-fs / 2).toFixed(1)}" y2="${(g3.pad.t + g3.ph).toFixed(1)}" stroke="#b42318" stroke-dasharray="4,3"/>`;
+        for (const c of res.combined) {
+          if (c.cancelled) continue;
+          const w = c.atDC ? c.amp : c.amp / 2;
+          l3 += impulseArrow(c.fAlias, w, g3.sx, g3.sy, `${fmt(w, 3)}`, "#1d4ed8");
+          if (!c.atDC) l3 += impulseArrow(-c.fAlias, w, g3.sx, g3.sy, `${fmt(w, 3)}`, "#1d4ed8");
+        }
+        svg3 = g3.render(l3);
+        cap3 = "ספקטרום פורייה דו-צדדי: כל סינוס/קוסינוס באמפליטודה A מתפצל לשני הלמים במשקל A/2 ב-±f (למשל A=0.25 ⟹ משקל 0.125 בכל צד!).";
+      } else if (specView === "one-sided") {
+        const g3 = makeSvg({
+          xlim: [0, fs / 2 * 1.12], ylim: [0, maxAmp],
+          xlabel: "תדר מדוגם [Hz] בתחום הבסיס [0, f_s/2]",
+          ylabel: "אמפליטודה חד-צדדית |A|",
+          title: `שלב 3 — ספקטרום אמפליטודה חד-צדדי (אי-שלילי |A|)`,
+          height: 205
+        });
+        let l3 = nyquistLine(fs / 2, fs / 2 * 1.12, g3.sx, g3.pad, g3.ph, `f_N = ${fmt(fs / 2, 1)} Hz`);
+        for (const c of res.combined) {
+          const col = c.cancelled ? "#94a3b8" : c.collision ? "#0f766e" : "#1d4ed8";
+          const lbl = c.cancelled ? `0 (${fmt(c.fAlias, 0)}Hz)` : `${fmt(c.amp, 3)} (${fmt(c.fAlias, 0)}Hz)`;
+          l3 += stemSvg(c.fAlias, c.cancelled ? 0 : c.amp, g3.sx, g3.sy, col, lbl);
+        }
+        svg3 = g3.render(l3);
+        cap3 = "ספקטרום אמפליטודה חד-צדדי אי-שלילי (|A| ≥ 0) — מציג גודל לאחר התנגשות, ללא סימן הפאזה.";
+      } else {
+        const g3 = makeSvg({
+          xlim: [0, fs / 2 * 1.12], ylim: [ymin, maxAmp],
+          xlabel: "תדר מדוגם [Hz] בתחום הבסיס [0, f_s/2]",
+          ylabel: cfg.ylabel || "מקדם סופי (עם סימן)",
+          title: `שלב 3 — מקדמים מכוונים (±) לאחר חיבור אלגברי של התנגשויות`,
+          height: 205
+        });
+        let l3 = nyquistLine(fs / 2, fs / 2 * 1.12, g3.sx, g3.pad, g3.ph, `f_N = ${fmt(fs / 2, 1)} Hz`);
+        for (const c of res.combined) {
+          const isSinDom = Math.abs(c.sinCoef) >= Math.abs(c.cosCoef);
+          const signedVal = isSinDom ? c.sinCoef : c.cosCoef;
+          const col = c.cancelled ? "#94a3b8" : c.collision ? "#0f766e" : "#1d4ed8";
+          const lbl = c.cancelled ? `0 (${fmt(c.fAlias, 0)}Hz נעלם)` : `${signedVal >= 0 ? "+" : ""}${fmt(signedVal, 3)} (${fmt(c.fAlias, 0)}Hz)`;
+          l3 += stemSvg(c.fAlias, c.cancelled ? 0 : signedVal, g3.sx, g3.sy, col, lbl);
+        }
+        svg3 = g3.render(l3);
+        cap3 = "מקדמים מכוונים (±) של רכיבי תדר חיובי — שומר על סימן היפוך הפאזה!";
       }
-      const svg3 = g3.render(l3);
 
       const notes = [];
       if (res.hasCollision) notes.push(`<span class="tag arch">התנגשות תדרים זוהתה! רכיבים חוברו אלגברית כולל סימן ופאזה.</span>`);
@@ -578,8 +626,8 @@ window.SP = window.SP || {};
 
       return `
         <div class="sp-fig-grid">
-          ${wrapFigure("שלב 1: לפני דגימה (גבול נייקוויסט)", svg1, "מקדמים מכוּונים (עם סימן) של רכיבי תדר חיובי — לא ספקטרום עוצמה אי-שלילי.")}
-          ${wrapFigure("שלב 3: לאחר דגימה וקיפול", svg3, notes.join(" ") || "כל הרכיבים מופו אל [0, f_s/2].")}
+          ${wrapFigure("שלב 1: לפני דגימה (גבול נייקוויסט)", svg1, "מקדמים מכוונים של רכיבי תדר חיובי לפני הדגימה.")}
+          ${wrapFigure("שלב 3: לאחר דגימה וקיפול", svg3, (notes.join(" ") ? notes.join(" ") + "<br>" : "") + cap3)}
         </div>
         <div class="table-wrap" style="margin-top:8px"><table class="sp-table">
           <thead><tr><th>תדר מקורי</th><th>תדר לאחר קיפול</th><th>מקדם לאחר קיפול</th><th>סטטוס</th></tr></thead>
@@ -589,28 +637,32 @@ window.SP = window.SP || {};
 
     container.innerHTML = `
       <div class="sp-interactive-bar">
-        <span><strong>בחרו קצב דגימה $f_s$:</strong></span>
+        <span><strong>קצב דגימה $f_s$:</strong></span>
         ${cfg.samplingRates.map((r, i) => `<button type="button" class="btn sm ${i === 0 ? "primary" : ""}" data-fs="${r}">f_s = ${r} Hz</button>`).join("")}
         <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.84rem"><span>מותאם:</span>
-          <input type="number" id="${uid}-fs" value="${defaultFs}" step="50" style="width:82px;padding:4px 6px;border-radius:6px;border:1px solid var(--border-strong);background:var(--paper);color:var(--text)">
+          <input type="number" id="${uid}-fs" value="${defaultFs}" step="50" style="width:76px;padding:4px 6px;border-radius:6px;border:1px solid var(--border-strong);background:var(--paper);color:var(--text)">
         </label>
-        <button type="button" class="btn sm" id="${uid}-reset">איפוס לשאלה</button>
+        <span style="margin-right:6px"><strong>ייצוג ספקטרום:</strong></span>
+        <button type="button" class="btn sm primary" data-sv="signed">מקדמים מכוונים (±)</button>
+        <button type="button" class="btn sm" data-sv="one-sided">חד-צדדי |A|</button>
+        <button type="button" class="btn sm" data-sv="two-sided">דו-צדדי (A/2)</button>
+        <button type="button" class="btn sm" id="${uid}-reset">איפוס</button>
       </div>
       <div id="${uid}-body">${buildContent(defaultFs)}</div>`;
 
     const body = container.querySelector(`#${uid}-body`);
     const inp = container.querySelector(`#${uid}-fs`);
-    const setFs = (v) => {
-      if (!(v > 0)) return;
-      curFs = v;
-      inp.value = String(v);
-      container.querySelectorAll("[data-fs]").forEach((b) => b.classList.toggle("primary", Number(b.dataset.fs) === v));
-      body.innerHTML = buildContent(v);
+    const redraw = () => {
+      inp.value = String(curFs);
+      container.querySelectorAll("[data-fs]").forEach((b) => b.classList.toggle("primary", Number(b.dataset.fs) === curFs));
+      container.querySelectorAll("[data-sv]").forEach((b) => b.classList.toggle("primary", b.dataset.sv === specView));
+      body.innerHTML = buildContent(curFs);
       wireZoomButtons(body);
     };
-    container.querySelectorAll("[data-fs]").forEach((b) => b.addEventListener("click", () => setFs(Number(b.dataset.fs))));
-    inp.addEventListener("input", () => setFs(Number(inp.value)));
-    container.querySelector(`#${uid}-reset`).addEventListener("click", () => setFs(defaultFs));
+    container.querySelectorAll("[data-fs]").forEach((b) => b.addEventListener("click", () => { curFs = Number(b.dataset.fs); redraw(); }));
+    container.querySelectorAll("[data-sv]").forEach((b) => b.addEventListener("click", () => { specView = b.dataset.sv; redraw(); }));
+    inp.addEventListener("input", () => { const v = Number(inp.value); if (v > 0) { curFs = v; redraw(); } });
+    container.querySelector(`#${uid}-reset`).addEventListener("click", () => { curFs = defaultFs; specView = "signed"; redraw(); });
     wireZoomButtons(container);
   }
 
@@ -1001,11 +1053,41 @@ window.SP = window.SP || {};
       return `
         <div class="stat-grid" style="margin-bottom:10px">
           <div class="stat-card"><span class="stat-lbl">מרווח בינים (f_s/L)</span><strong class="ltr">${fmt(r.dfPad, 2)} Hz</strong></div>
-          <div class="stat-card"><span class="stat-lbl">רזולוציה אמיתית (1/T)</span><strong class="ltr">${fmt(r.dfOrig, 2)} Hz</strong></div>
+          <div class="stat-card"><span class="stat-lbl">מרווח מקורי (1/T)</span><strong class="ltr">${fmt(r.dfOrig, 2)} Hz</strong></div>
           <div class="stat-card"><span class="stat-lbl">שיא חיובי</span><strong class="ltr">k = ${r.peakK}</strong></div>
           <div class="stat-card"><span class="stat-lbl">בן-זוג מראה</span><strong class="ltr">k = ${r.mirrorK}</strong></div>
         </div>
-        ${wrapFigure(`DFT Stem Plot — ${normText}`, svg, `N = ${cfg.N}, L = ${L}, f = ${cfg.f} Hz, f_s = ${cfg.fs} Hz. ריפוד באפסים מצופף את הרשת מ-${fmt(r.dfOrig, 2)} Hz ל-${fmt(r.dfPad, 2)} Hz אך לא משנה את הרזולוציה האמיתית 1/T.`)}`;
+        ${wrapFigure(`DFT Stem Plot — ${normText}`, svg, `N = ${cfg.N}, L = ${L}, f = ${cfg.f} Hz, f_s = ${cfg.fs} Hz. ריפוד באפסים מצופף את הרשת מ-${fmt(r.dfOrig, 2)} Hz ל-${fmt(r.dfPad, 2)} Hz אך לא משנה את מרווח הבינים המקורי 1/T או רוחב האונה הראשית 2/T.`)}
+        ${cfg.showTask3Demo ? buildTask3IdenticalSamplesBox() : ""}`;
+    }
+
+    function buildTask3IdenticalSamplesBox() {
+      // Visual proof of Tutorial 3 Task 3: cos(2pi*15t) and cos(2pi*85t) hit IDENTICAL samples at t = n/100!
+      const gt = makeSvg({ xlim: [0, 0.1], ylim: [-2.25, 2.25], xlabel: "t [s] (10 הדגימות הראשונות, f_s = 100 Hz)", ylabel: "x(t)", title: "משימה 3 — שני תדרים אנלוגיים (15 Hz כחול, 85 Hz ירוק) פוגעים בדיוק באותן דגימות!", height: 205 });
+      const p15 = [], p85 = [], pSum = [];
+      for (let i = 0; i <= 320; i++) {
+        const t = (i / 320) * 0.1;
+        const y1 = Math.cos(2 * Math.PI * 15 * t);
+        const y2 = Math.cos(2 * Math.PI * 85 * t);
+        p15.push([t, y1]);
+        p85.push([t, y2]);
+        pSum.push([t, y1 + y2]);
+      }
+      let lt = polyline(p85, gt.sx, gt.sy, "", "stroke:#0f766e;stroke-width:1.4;stroke-dasharray:4,3;opacity:0.85");
+      lt += polyline(p15, gt.sx, gt.sy, "svg-line-primary");
+      lt += polyline(pSum, gt.sx, gt.sy, "svg-line-accent");
+      for (let n = 0; n <= 10; n++) {
+        const t = n / 100;
+        const y = Math.cos(2 * Math.PI * 15 * t);
+        lt += `<circle cx="${gt.sx(t).toFixed(1)}" cy="${gt.sy(y).toFixed(1)}" r="4.2" fill="#1d4ed8" stroke="#fff" stroke-width="1.2"/>`;
+        lt += `<circle cx="${gt.sx(t).toFixed(1)}" cy="${gt.sy(2 * y).toFixed(1)}" r="4.2" fill="#b42318" stroke="#fff" stroke-width="1.2"/>`;
+      }
+      const dftSumSvg = buildDFTSingleSvg({ f: 15, fs: 100, N: 100, L: 100, A: 2, wave: "cos", normMode: "norm-N", title: "DFT מנורמל של הסכום cos(15)+cos(85) = 2cos(2π·0.15n): פיק בגובה 1.0!", height: 205 });
+      return `
+        <div class="sp-fig-grid" style="margin-top:10px">
+          ${wrapFigure("משימה 3 (זמן): 15 Hz (כחול), 85 Hz (ירוק מקווקו) והסכום (אדום)", gt.render(lt), "בכל נקודת דגימה t=n/100 שני הגלים שווים זהותית! לכן הסכום שווה ל-2cos(2π·0.15n).")}
+          ${wrapFigure("משימה 3 (DFT): זהה לחלוטין לקוסינוס יחיד באמפליטודה 2!", dftSumSvg, "ה-DFT אינו יכול להבחין בין cos(15)+cos(85) לבין 2cos(15) — איבוד מידע בלתי הפיך!")}
+        </div>`;
     }
 
     container.innerHTML = `
@@ -1224,6 +1306,7 @@ window.SP = window.SP || {};
     renderAntiAliasingPlot,
     renderWindowComparisonPlot,
     openZoomModal,
-    wireZoomButtons
+    wireZoomButtons,
+    _testHelpers: { computeFSExactCoeffs, evalPeriodicPiecewise, foldInterval, intersectIntervals }
   };
 })();

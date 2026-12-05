@@ -557,6 +557,62 @@ delta, 5, 2</textarea>
   /* ======================= 7-PART GRAPHICAL SOLUTION CARD ======================= */
   function renderGraphicalCard(item, mode) {
     const isQuick = mode === "quick";
+    const isCompactSingle = mode === "compact-single";
+    if (isCompactSingle) {
+      return `
+        <article class="sol-card" data-sol-id="${item.id}" data-group="${item.group}">
+          <div class="card-header" style="margin-bottom:8px">
+            <div>
+              <h3 style="margin:0 0 4px">${item.title}</h3>
+              <span class="src-badge">${item.source}</span>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <span class="tag arch">${item.arch}</span>
+              <span class="tag ${item.priority === "P0" ? "bad" : "blue"}">${item.priority}</span>
+            </div>
+          </div>
+
+          <div class="sp-box check" style="margin:0 0 10px">
+            <div class="sp-box-title">תשובה מהירה לשליפה בבוחן</div>
+            ${item.quickAnswer}
+          </div>
+
+          <div class="sol-inner-tabs" data-sol-tabs="${item.id}">
+            <button type="button" class="btn sm primary" data-stab="all">הכל (פתרון + גרפים)</button>
+            <button type="button" class="btn sm" data-stab="orig">השאלה המקורית</button>
+            <button type="button" class="btn sm" data-stab="deriv">פתרון מלא</button>
+            <button type="button" class="btn sm" data-stab="graphs">גרפים וחקירה</button>
+            <button type="button" class="btn sm" data-stab="traps">טעויות נפוצות</button>
+          </div>
+
+          <div data-spanel="orig">
+            <div class="sol-section-label">1. השאלה המקורית</div>
+            <div class="sp-box def" style="margin-top:0">${item.question}</div>
+          </div>
+
+          <div data-spanel="deriv">
+            <div class="sol-section-label">2. דרך הפתרון (זיהוי סימטריה ואסטרטגיה)</div>
+            <div class="sp-box flow" style="margin-top:0">${item.strategy}</div>
+            <div class="sol-section-label">3. פתרון מלא צעד-אחר-שלב</div>
+            <div class="sp-box example" style="margin-top:0">${item.derivation}</div>
+          </div>
+
+          <div data-spanel="graphs">
+            <div class="sol-section-label">4. המחשה גרפית, גרף הפתרון וחקירה אינטראקטיבית</div>
+            <div class="sp-fig-mount" data-fig-for="${item.id}"></div>
+            ${item.extraFigure ? `
+              <div class="sol-section-label">5. השוואות גרפיות צד-לצד (חובה ל-DFT!)</div>
+              <div class="sp-fig-mount" data-extra-fig-for="${item.id}"></div>
+            ` : ""}
+          </div>
+
+          <div data-spanel="traps">
+            <div class="sol-section-label">טעויות נפוצות ומלכודות בוחן</div>
+            <div class="sp-box trap" style="margin-top:0">${item.mistakes}</div>
+          </div>
+        </article>`;
+    }
+
     return `
       <article class="sol-card" data-sol-id="${item.id}" data-group="${item.group}">
         <div class="card-header" style="margin-bottom:8px">
@@ -570,7 +626,7 @@ delta, 5, 2</textarea>
           </div>
         </div>
 
-        <div class="sol-section-label">1. נוסח השאלה</div>
+        <div class="sol-section-label">1. השאלה המקורית</div>
         <div class="sp-box def" style="margin-top:0">${item.question}</div>
 
         ${isQuick ? `
@@ -580,14 +636,14 @@ delta, 5, 2</textarea>
             <button type="button" class="btn sm primary" data-expand-sol="${item.id}">הצג פתרון מלא + גרפים אינטראקטיביים</button>
           </div>
         ` : `
-          <div class="sol-section-label">2. המחשה גרפית, גרף הפתרון וחקירה אינטראקטיבית</div>
-          <div class="sp-fig-mount" data-fig-for="${item.id}"></div>
-
-          <div class="sol-section-label">3. דרך הפתרון (זיהוי סימטריה ואסטרטגיה)</div>
+          <div class="sol-section-label">2. דרך הפתרון (זיהוי סימטריה ואסטרטגיה)</div>
           <div class="sp-box flow" style="margin-top:0">${item.strategy}</div>
 
-          <div class="sol-section-label">4. פתרון מלא צעד-אחר-שלב</div>
+          <div class="sol-section-label">3. פתרון מלא צעד-אחר-שלב</div>
           <div class="sp-box example" style="margin-top:0">${item.derivation}</div>
+
+          <div class="sol-section-label">4. המחשה גרפית, גרף הפתרון וחקירה אינטראקטיבית</div>
+          <div class="sp-fig-mount" data-fig-for="${item.id}"></div>
 
           ${item.extraFigure ? `
             <div class="sol-section-label">5. השוואות גרפיות צד-לצד (חובה ל-DFT!)</div>
@@ -604,18 +660,21 @@ delta, 5, 2</textarea>
     if (!SP.plot || !SP.graphicalSolutions) return;
     const byId = Object.fromEntries(SP.graphicalSolutions.map((x) => [x.id, x]));
     root.querySelectorAll("[data-fig-for]").forEach((el) => {
+      if (el.dataset.mounted) return;
       const item = byId[el.dataset.figFor];
-      if (item && item.figure) SP.plot.mountFigure(el, item.figure);
+      if (item && item.figure) { el.dataset.mounted = "1"; SP.plot.mountFigure(el, item.figure); }
     });
     root.querySelectorAll("[data-extra-fig-for]").forEach((el) => {
+      if (el.dataset.mounted) return;
       const item = byId[el.dataset.extraFigFor];
-      if (item && item.extraFigure) SP.plot.mountFigure(el, item.extraFigure);
+      if (item && item.extraFigure) { el.dataset.mounted = "1"; SP.plot.mountFigure(el, item.extraFigure); }
     });
   }
 
   /* ======================= SELF-CONTAINED TOPIC WORKSPACE ======================= */
-  let pastMode = "full";
+  let pastMode = "compact"; // "compact" (Exam Room default: single active card + lazy graphs) | "full" (Study all) | "quick" (Quick list)
   let pastGroup = "all";
+  let activeSolId = "moed-b-q3";
 
   function renderTopicWorkspace(topicId) {
     if (topicId === "calculators") {
@@ -624,10 +683,13 @@ delta, 5, 2</textarea>
     if (topicId === "past-exams") {
       const list = SP.graphicalSolutions || [];
       const filtered = pastGroup === "all" ? list : list.filter((x) => x.group === pastGroup);
+      if (!filtered.some((x) => x.id === activeSolId) && filtered.length) activeSolId = filtered[0].id;
+      const activeItem = filtered.find((x) => x.id === activeSolId) || filtered[0];
+
       return `
         <div class="card" style="margin-bottom:12px">
-          <h2 style="margin-bottom:6px">בחנים משנה שעברה, שאלות הכנה ותרגול DFT — פתרונות גרפיים מלאים (${list.length} שאלות)</h2>
-          <p style="color:var(--text-dim);margin:0">כל שאלה בנויה במבנה 7 שלבים: נוסח מקורי, גרף אינטראקטיבי מחובר ל-<code>math-core.js</code>, אסטרטגיה, פתרון מלא, ומלכודות נפוצות.</p>
+          <h2 style="margin-bottom:6px">בחנים משנה שעברה, שאלות הכנה ותרגול DFT — פתרונות גרפיים (${list.length} שאלות מקוריות)</h2>
+          <p style="color:var(--text-dim);margin:0"><strong>מצב ניווט מהיר (ברירת מחדל לבוחן):</strong> בחרו שאלה אחת — רק הגרפים שלה נטענים (Lazy Rendering). ללמידה רציפה עברו ל-"הצג הכל".</p>
         </div>
         <div class="sol-mode-bar">
           <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -638,11 +700,23 @@ delta, 5, 2</textarea>
             <button type="button" class="btn sm ${pastGroup === "dft-tut" ? "primary" : ""}" data-pg="dft-tut">תרגול DFT · AA · חלונות</button>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button type="button" class="btn sm ${pastMode === "full" ? "primary" : ""}" data-pm="full">פתרון מלא וגרפים</button>
-            <button type="button" class="btn sm ${pastMode === "quick" ? "primary" : ""}" data-pm="quick">תשובה מהירה</button>
+            <button type="button" class="btn sm ${pastMode === "compact" ? "primary" : ""}" data-pm="compact">ניווט מהיר (שאלה אחת)</button>
+            <button type="button" class="btn sm ${pastMode === "full" ? "primary" : ""}" data-pm="full">הצג הכל (מצב לימוד)</button>
+            <button type="button" class="btn sm ${pastMode === "quick" ? "primary" : ""}" data-pm="quick">תשובות מהירות</button>
           </div>
         </div>
-        <div id="past-sol-list">${filtered.map((it) => renderGraphicalCard(it, pastMode)).join("")}</div>`;
+        <div class="sol-nav-grid" id="past-sol-nav">
+          ${filtered.map((it) => `
+            <button type="button" class="sol-nav-pill ${pastMode === "compact" && it.id === activeSolId ? "active" : ""}" data-pick-sol="${it.id}">
+              <span class="pill-top">${it.shortLabel || it.id}</span>
+              <span class="pill-sub">${it.shortTopic || it.arch}</span>
+            </button>`).join("")}
+        </div>
+        <div id="past-sol-list">
+          ${pastMode === "compact" && activeItem
+            ? renderGraphicalCard(activeItem, "compact-single")
+            : filtered.map((it) => renderGraphicalCard(it, pastMode)).join("")}
+        </div>`;
     }
     if (topicId === "graph-atlas") {
       const list = SP.graphicalSolutions || [];
@@ -871,12 +945,32 @@ delta, 5, 2</textarea>
       wireCalculators(body);
       mountAllFigures(body);
 
-      // Wire past-exams mode & group filters
+      // Wire past-exams mode, group filters, compact navigator & inner tabs
       body.querySelectorAll("[data-pg]").forEach((b) => {
         b.addEventListener("click", () => { pastGroup = b.dataset.pg; showTopic("past-exams"); });
       });
       body.querySelectorAll("[data-pm]").forEach((b) => {
         b.addEventListener("click", () => { pastMode = b.dataset.pm; showTopic("past-exams"); });
+      });
+      body.querySelectorAll("[data-pick-sol]").forEach((b) => {
+        b.addEventListener("click", () => {
+          activeSolId = b.dataset.pickSol;
+          if (pastMode !== "compact") pastMode = "compact";
+          showTopic("past-exams", activeSolId);
+        });
+      });
+      body.querySelectorAll("[data-sol-tabs]").forEach((bar) => {
+        const art = bar.closest(".sol-card");
+        bar.querySelectorAll("[data-stab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const tab = btn.dataset.stab;
+            bar.querySelectorAll("[data-stab]").forEach((x) => x.classList.toggle("primary", x === btn));
+            art.querySelectorAll("[data-spanel]").forEach((p) => {
+              p.style.display = (tab === "all" || p.dataset.spanel === tab) ? "" : "none";
+            });
+            if (tab === "all" || tab === "graphs") mountAllFigures(art);
+          });
+        });
       });
       body.querySelectorAll("[data-expand-sol]").forEach((b) => {
         b.addEventListener("click", () => {
@@ -904,8 +998,9 @@ delta, 5, 2</textarea>
       body.querySelectorAll("[data-jump-sol]").forEach((b) => {
         b.addEventListener("click", () => {
           pastGroup = "all";
-          pastMode = "full";
-          showTopic("past-exams", b.dataset.jumpSol);
+          pastMode = "compact";
+          activeSolId = b.dataset.jumpSol;
+          showTopic("past-exams", activeSolId);
         });
       });
 
@@ -922,7 +1017,7 @@ delta, 5, 2</textarea>
         body.innerHTML = `<div class="card"><p>לא נמצאו תוצאות עבור "<strong>${q}</strong>". נסו: <code>bn</code>, <code>x(0)</code>, <code>ריפוד</code>, <code>nyquist</code>, <code>parseval dft</code>, <code>-13db</code>, <code>dB/oct</code>.</p></div>`;
         return;
       }
-      body.innerHTML = `<div class="tag ok" style="margin-bottom:10px">נמצאו ${hits.length} תוצאות (מתוך ${SP.search.count()} פריטים מאונדקסים) — נוסחה/תשובה מופיעה ראשונה</div>` +
+      body.innerHTML = `<div class="tag ok" style="margin-bottom:10px">נמצאו ${hits.length} תוצאות מאוחדות (מתוך ${SP.search.count()} פריטים — ללא כפילויות)</div>` +
         hits.map((h) => `
           <div class="card" style="margin-bottom:10px;padding:14px 16px">
             <div class="card-header" style="margin-bottom:6px">
@@ -930,7 +1025,9 @@ delta, 5, 2</textarea>
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
                 <span class="tag blue">${h.kind}</span>
                 ${h.source ? `<span class="src-badge">${h.source}</span>` : ""}
-                <button type="button" class="btn sm" data-jump="${h.topicId}">פתח נושא</button>
+                ${h.solId
+                  ? `<button type="button" class="btn sm primary" data-jump-exact="${h.solId}">פתח שאלה ישירות</button>`
+                  : `<button type="button" class="btn sm" data-jump="${h.topicId}">פתח נושא</button>`}
               </div>
             </div>
             <div style="font-size:0.98rem">${h.summary}</div>
@@ -938,6 +1035,14 @@ delta, 5, 2</textarea>
           </div>`).join("");
       body.querySelectorAll("[data-jump]").forEach((b) => {
         b.addEventListener("click", () => showTopic(b.dataset.jump));
+      });
+      body.querySelectorAll("[data-jump-exact]").forEach((b) => {
+        b.addEventListener("click", () => {
+          pastGroup = "all";
+          pastMode = "compact";
+          activeSolId = b.dataset.jumpExact;
+          showTopic("past-exams", activeSolId);
+        });
       });
       SP.renderMath(body);
     }

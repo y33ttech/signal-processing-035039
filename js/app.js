@@ -85,6 +85,25 @@ window.SP = window.SP || {};
         </div>
       </section>
 
+      <!-- Prominent Offline Exam Package v1.0 Card -->
+      <section class="offline-dl-card">
+        <div style="max-width:620px">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+            <span class="tag ok">גרסה סופית מאומתת v1.0</span>
+            <span class="tag arch">100% אופליין · מצב טיסה</span>
+          </div>
+          <h2 style="margin:0 0 4px;font-size:1.15rem">ערכת הבוחן האופליין — מוכנה למצב טיסה</h2>
+          <p style="margin:0;font-size:0.9rem;color:var(--text-dim)">
+            ${(SP.graphicalSolutions || []).length} פתרונות גרפיים (כולל כל 5 משימות DFT), ${SP.questions.length} שאלות תרגול, ${(SP.mockExams || []).length} בחנים מדמים חדשים, 8 מחשבונים ו-6 חוברות PDF. הורידו וחלצו מראש, ובדקו פתיחה מקומית לפני הבוחן.
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a href="exam.html" class="btn marker sm">${SP.icon.shield(14)} חדר בוחן נקי (exam.html)</a>
+          <a href="START-HERE.html" class="btn primary sm">מדריך אופליין (START-HERE)</a>
+          <a href="pdfs/00_emergency_sheet.pdf" target="_blank" class="btn sm">${SP.icon.pdf(14)} דף חירום (2 עמ')</a>
+        </div>
+      </section>
+
       <h2 style="margin-bottom:12px">5 מודולי הקורס (הרצאות 1–6 ותרגולים 1–3)</h2>
       <div class="grid-auto" style="margin-bottom:24px">
         ${SP.modules.map((m) => {
