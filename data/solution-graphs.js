@@ -13,6 +13,447 @@ window.SP = window.SP || {};
   const R = String.raw;
 
   SP.graphicalSolutions = [
+    /* ===================== MOED A (Dec 2026 — ACTUAL QUIZ!) ===================== */
+    {
+      id: "moed-a-2026-q1",
+      group: "moed-a-2026",
+      groupTitle: "בוחן מועד א' — דצמבר 2026 (הבוחן שהיה! · 30 דק' · 5 שאלות)",
+      shortLabel: "מועד א' 2026 · ש' 1",
+      shortTopic: "טור פורייה |cₖ|",
+      topicId: "fs",
+      arch: "T2",
+      priority: "P0",
+      title: "מועד א' (דצמבר 2026) — שאלה 1: ספקטרום הגודל |cₖ| ואובדן פאזה",
+      source: "Bohan_1 Moed A 2027.pdf Q1 · SP_Class2 Slides 19–25, 30",
+      question: R`הגרף הוא $|c_k|$ של אות שמחזורו שנייה ($T=1\,\mathrm{s}$). יש קווים רק ב-$k=\pm 3$, וגובה כל אחד מהם $1/2$.<br>
+        <strong>איזו טענה נכונה?</strong>
+        <ol type="א">
+          <li>זה בהכרח $\cos(6\pi t)$. לסינוס אין קווים ב-$\pm 3$.</li>
+          <li>האמפליטודה היא $1$, והפאזה לא ידועה. גם סינוס טהור נותן את הגרף הזה.</li>
+          <li>האמפליטודה היא $1/2$, כי זה גובה הקו.</li>
+          <li>התדר הוא $1$ הרץ, כי זה המרווח בין קווי הטור.</li>
+        </ol>`,
+      quickAnswer: R`<strong>התשובה הנכונה: ב'.</strong> גובה כל קו דו-צדדי הוא $|c_{\pm 3}| = A/2 = 1/2 \implies \mathbf{A = 1}$. ספקטרום גודל $|c_k|$ <strong>זורק את הפאזה</strong>, ולכן גם $\sin(6\pi t)$ וגם $\cos(6\pi t + \varphi)$ נותנים את אותו גרף בדיוק! התדר הוא $f = k/T = \mathbf{3\,\mathrm{Hz}}$ (ולא $1\,\mathrm{Hz}$).`,
+      strategy: R`<ul>
+        <li><strong>מקורות בשקפי ההרצאה:</strong>
+          <ul>
+            <li><code>SP_Class2_FourierSeriesUD.pdf</code> <strong>שקפים 20, 22 (נוסחאות אוילר וטור מרוכב):</strong>
+              $$\cos(2\pi f_0 k t) = \frac{e^{j2\pi f_0 k t} + e^{-j2\pi f_0 k t}}{2} \implies c_{\pm k} = \frac{1}{2}, \qquad \sin(2\pi f_0 k t) = \frac{e^{j2\pi f_0 k t} - e^{-j2\pi f_0 k t}}{2j} \implies c_{\pm k} = \mp\frac{j}{2}$$</li>
+            <li><code>SP_Class2</code> <strong>שקפים 24–25 (אמפליטודה ופאזה דו-צדדית):</strong> $|c_k| = \frac{1}{2}\sqrt{a_k^2 + b_k^2} = \frac{A_k}{2}$ — גודל המודולוס תלוי רק באמפליטודה ואינו רגיש לפאזה!</li>
+            <li><code>SP_Class2</code> <strong>שקף 30 (פרסוול):</strong> $P = \sum_{k=-\infty}^{\infty}|c_k|^2 = (1/2)^2 + (1/2)^2 = 1/2 = A^2/2$.</li>
+          </ul></li>
+      </ul>`,
+      derivation: R`<ol>
+        <li><strong>חישוב התדר:</strong> זמן המחזור שנבחר הוא $T=1\,\mathrm{s} \implies f_0 = 1/T = 1\,\mathrm{Hz}$ (זהו המרווח בין קווי הטור!). הקווים מופיעים ב-$k=\pm 3$, לכן התדר האמיתי של הטון הוא $f = 3\cdot f_0 = \mathbf{3\,\mathrm{Hz}}$ ($\omega = 6\pi$).</li>
+        <li><strong>חישוב האמפליטודה:</strong> בייצוג דו-צדדי, גל סינוסואידלי $A\cos(6\pi t + \varphi)$ מתפצל לשני קווים ב-$k=\pm 3$ בגובה $|c_{\pm 3}| = A/2$. כאן $A/2 = 1/2 \implies \mathbf{A = 1}$.</li>
+        <li><strong>למה הפאזה אינה ידועה?</strong> עבור $\sin(6\pi t) = \cos(6\pi t - \pi/2)$: $c_{+3} = -\frac{j}{2},\; c_{-3} = +\frac{j}{2}$, ולכן $|c_{+3}| = |c_{-3}| = \mathbf{1/2}$ — זהה לחלוטין לקוסינוס!</li>
+        <li><strong>פסילת שאר התשובות:</strong>
+          <ul>
+            <li><strong>(א) שגויה:</strong> גם לסינוס יש קווים ב-$k=\pm 3$ בגובה $1/2$ (רק הפאזה שונה: $\mp 90^\circ$).</li>
+            <li><strong>(ג) שגויה:</strong> $1/2$ הוא חצי מהאמפליטודה (בגלל הפיצול ל-$\pm k$).</li>
+            <li><strong>(ד) שגויה:</strong> $1\,\mathrm{Hz}$ הוא $f_0=1/T$ (מרווח הקווים), לא תדר הטון ($3\,\mathrm{Hz}$).</li>
+          </ul></li>
+        <li><strong>איך זה יכול להשתנות במועד ב'?</strong>
+          <ul>
+            <li><strong>שינוי מחזור $T \ne 1\,\mathrm{s}$</strong> (למשל $T=2\,\mathrm{s}, k=\pm 4 \implies f = 4/2 = 2\,\mathrm{Hz}$, וגובה קו $1.5 \implies A = 3$!).</li>
+            <li><strong>הוספת קו DC ב-$k=0$:</strong> קו ב-$k=0$ בגובה $c_0=2$ הוא ה-DC <em>כמות שהוא</em> ($+2$, <strong>לא</strong> מכפילים ב-2!).</li>
+            <li><strong>בקשת הספק ממוצע לפי פרסוול (שקף 30):</strong> $P = c_0^2 + 2|c_k|^2$.</li>
+            <li><strong>הצגת גרף פאזה $\angle c_k$ בנוסף ל-$|c_k|$:</strong> $0^\circ \implies \cos$, ואילו $-90^\circ$ ב-$+k$ ו-$+90^\circ$ ב-$-k \implies +\sin$.</li>
+          </ul></li>
+      </ol>`,
+      mistakes: R`<ul>
+        <li>להגיד שהאמפליטודה היא $1/2$ כי זה גובה העמוד (בספקטרום דו-צדדי האמפליטודה היא תמיד <strong>פי 2 מגובה כל קו</strong> עבור $k\ne 0$!).</li>
+        <li>לשכוח שמחזור $T\ne 1$ משנה את תדר הטון ל-$f = k/T$ (לא $k$ בהרץ!).</li>
+      </ul>`,
+      figure: { type: "fs-magnitude-stem", T: 1, kmax: 5, stems: [{ k: -3, mag: 0.5 }, { k: 3, mag: 0.5 }], interactive: true }
+    },
+
+    {
+      id: "moed-a-2026-q2",
+      group: "moed-a-2026",
+      groupTitle: "בוחן מועד א' — דצמבר 2026 (הבוחן שהיה! · 30 דק' · 5 שאלות)",
+      shortLabel: "מועד א' 2026 · ש' 2",
+      shortTopic: "התמרת מלבן sinc",
+      topicId: "ft",
+      arch: "T3",
+      priority: "P0",
+      title: "מועד א' (דצמבר 2026) — שאלה 2: מלבן ממורכז X(f)=AB·sinc(fB) ודואליות",
+      source: "Bohan_1 Moed A 2027.pdf Q2 · SP_Class3 Slides 7, 11–13, 20",
+      question: R`זה $X(f)$ של מלבן ממורכז. הנקודה הירוקה היא $X(0)=2$, והקווים המקווקווים האדומים הם האפסים הראשונים ב-$f=\pm 1\,\mathrm{Hz}$.<br>
+        <strong>איזו טענה נכונה?</strong>
+        <ol type="א">
+          <li>רוחב המלבן שנייה אחת וגובהו $2$. אם מכפילים את הרוחב, האפס הראשון זז ל-$0.5$ הרץ ו-$X(0)$ מוכפל.</li>
+          <li>רוחב המלבן שנייה אחת וגובהו $2$. אם מכפילים את הרוחב, האפס הראשון זז ל-$2$ הרץ.</li>
+          <li>רוחב המלבן $2$ שניות וגובהו $1$. האפס הראשון ב-$\pm 1$ הרץ שייך לגובה, לא לרוחב.</li>
+          <li>רוחב המלבן $0.5$ שניות וגובהו $4$. מלבן רחב יותר בזמן נותן $\mathrm{sinc}$ רחב יותר בתדר.</li>
+        </ol>`,
+      quickAnswer: R`<strong>התשובה הנכונה: א'.</strong> האפס הראשון של $\mathrm{sinc}(fB)$ נמצא ב-$1/B = 1\,\mathrm{Hz} \implies \mathbf{B=1\,\mathrm{s}}$. השיא $X(0) = A\cdot B = 2 \implies \mathbf{A=2}$. הכפלת הרוחב ($B\to 2B$) מכפילה את השטח $X(0)\to 4$ ומקרבת את האפס הראשון ל-$1/(2B) = \mathbf{0.5\,\mathrm{Hz}}$ (רחב בזמן $\iff$ צר בתדר!).`,
+      strategy: R`<ul>
+        <li><strong>מקורות בשקפי ההרצאה:</strong>
+          <ul>
+            <li><code>SP_Class3_FT2.pdf</code> <strong>שקף 11 (דוגמה #1 — אות מלבני):</strong>
+              $$X(f) = \int_{-B/2}^{B/2} A e^{-j2\pi f t}\,dt = A B\,\mathrm{sinc}(f B), \qquad X(0) = A B, \qquad f_{\text{zero},1} = \pm\frac{1}{B}$$</li>
+            <li><code>SP_Class3</code> <strong>שקפים 7, 12–13 (שאלת חזרה ותכונת שינוי סקלה / Inverse Spreading):</strong>
+              $$\mathcal{F}\{x(\alpha t)\} = \frac{1}{|\alpha|}X\!\left(\frac{f}{\alpha}\right)$$
+              מלבן רחב יותר בזמן ($\alpha < 1$) $\implies$ $\mathrm{sinc}$ <strong>צר יותר</strong> בתדר וגבוה יותר ב-$f=0$!</li>
+          </ul></li>
+      </ul>`,
+      derivation: R`<ol>
+        <li><strong>חילוץ הרוחב $B$:</strong> האפסים של $\mathrm{sinc}(fB) = \frac{\sin(\pi f B)}{\pi f B}$ הם ב-$fB = \pm 1, \pm 2, \dots \implies$ האפס הראשון ב-$f_1 = 1/B$. מהגרף $f_1 = 1\,\mathrm{Hz} \implies \mathbf{B = 1\,\mathrm{s}}$.</li>
+        <li><strong>חילוץ הגובה $A$:</strong> $X(0) = \int_{-\infty}^{\infty} x(t)\,dt = A\cdot B = 2 \implies A = 2/1 = \mathbf{2}$.</li>
+        <li><strong>הכפלת הרוחב ($B' = 2B = 2\,\mathrm{s}$, אותו גובה $A=2$):</strong>
+          $$X'(0) = A\cdot 2B = 4 \text{ (מוכפל!)}, \qquad f_1' = \frac{1}{2B} = \mathbf{0.5\,\mathrm{Hz}} \text{ (נקטן בחצי!)}.$$</li>
+        <li><strong>פסילת שאר התשובות:</strong> (ב) הפכה את כיוון הדואליות ($2\,\mathrm{Hz}$ במקום $0.5\,\mathrm{Hz}$); (ג) החליפה בין $A$ ל-$B$ (מיקום האפס תלוי <em>רק</em> ב-$B$!); (ד) טענה שמלבן רחב נותן sinc רחב — הפוך מדואליות!</li>
+        <li><strong>איך זה יכול להשתנות במועד ב'?</strong>
+          <ul>
+            <li><strong>חציית הרוחב ($B\to B/2$)</strong> או מספרים חדשים (למשל אפסים ב-$\pm 2\,\mathrm{Hz} \implies B=0.5\,\mathrm{s}$, ו-$X(0)=3 \implies A=6$!).</li>
+            <li><strong>מלבן מוזז בזמן $x(t-t_0)$</strong> (<code>SP_Class4</code> שקפים 3–4): $|X(f)|$ אינו משתנה כלל — רק מתווספת פאזה לינארית $e^{-j2\pi f t_0}$!</li>
+            <li><strong>שמירה על שטח/אנרגיה קבועה (<code>SP_Class3</code> שקף 20):</strong> מכפילים $B$ ומקטינים $A$ — ה-$\mathrm{sinc}$ נעשה צר יותר ולכן <em>יותר</em> אנרגיה מתרכזת סביב $f=0$.</li>
+            <li><strong>פונקציה דועכת $e^{-\lambda|t|} \leftrightarrow \frac{2\lambda}{\lambda^2+(2\pi f)^2}$</strong> (<code>SP_Class3</code> שקפים 15–16): הכפלת $\lambda$ מקטינה זמן חצי-ערך פי 2 ומגדילה רוחב סרט פי 2!</li>
+          </ul></li>
+      </ol>`,
+      mistakes: R`<ul>
+        <li>לטעות ולחשוב שהאפס הראשון תלוי בגובה $A$ או שהגדלת רוחב המלבן מרחיבה את ה-$\mathrm{sinc}$ בתדר.</li>
+      </ul>`,
+      figure: { type: "rect-sinc-ft", B: 1, A: 2, fmax: 3, interactive: true }
+    },
+
+    {
+      id: "moed-a-2026-q3",
+      group: "moed-a-2026",
+      groupTitle: "בוחן מועד א' — דצמבר 2026 (הבוחן שהיה! · 30 דק' · 5 שאלות)",
+      shortLabel: "מועד א' 2026 · ש' 3",
+      shortTopic: "רזולוציה 2/T < Δf",
+      topicId: "windowing",
+      arch: "T4b",
+      priority: "P0",
+      title: "מועד א' (דצמבר 2026) — שאלה 3: הפרדת שני קוסינוסים (10 ו-10.5 Hz) — כלל 2/T < Δf!",
+      source: "Bohan_1 Moed A 2027.pdf Q3 · SP_Class4 Slides 17–22, 24–27 · SP_Class6 Slides 18–24",
+      question: R`קוסינוס של $10$ הרץ בחלון של שנייה ($T=1\,\mathrm{s}$). העקומה היא $|X(f)|$ (אפסים אדומים ב-$9\,\mathrm{Hz}$ וב-$11\,\mathrm{Hz}$). הקו המקווקו הכתום הוא קוסינוס שני, ב-$10.5$ הרץ, באותה אמפליטודה. קצב הדגימה גבוה, ושני התדרים כבר בתוך התחום.<br>
+        <strong>מה מפריד ביניהם?</strong>
+        <ol type="א">
+          <li>להכפיל את קצב הדגימה, בלי להאריך את הרשומה.</li>
+          <li>לרפד את הרשומה הזו באפסים.</li>
+          <li>רשומה של שתי שניות, כי הרזולוציה היא $1/T$.</li>
+          <li>רשומה ארוכה מ-$4$ שניות.</li>
+        </ol>`,
+      quickAnswer: R`<strong>התשובה הנכונה: ד' ($T > 4\,\mathrm{s}$)!</strong> האפסים הם ב-$9$ ו-$11\,\mathrm{Hz}$, כלומר רוחב האונה הראשית מאפס-לאפס הוא $\mathbf{2/T = 2\,\mathrm{Hz}}$ (לא $1/T$!). להפרדת שני תדרים במרווח $\Delta f = 0.5\,\mathrm{Hz}$ דרוש $\mathbf{2/T < 0.5 \implies T > 4\,\mathrm{s}}$ (ב-$T=4\,\mathrm{s}$ בדיוק האונות רק נוגעות; ב-$T=2\,\mathrm{s}$ הרוחב עדיין $1\,\mathrm{Hz}$!).`,
+      strategy: R`<ul>
+        <li><strong>מקורות בשקפי ההרצאה (וגם מפתח הפתרון הרשמי של דצמבר 2026!):</strong>
+          <ul>
+            <li><code>SP_Class4_PropLinear.pdf</code> <strong>שקפים 18–22 (חלון מלבני וכלל זהב #1):</strong>
+              $$W_{\text{rect}}(f) = T\,\mathrm{sinc}(fT) \implies \text{אפסים ראשונים ב-}\pm\frac{1}{T} \implies \textbf{רוחב אונה ראשית } \frac{2}{T}$$
+              "הרזולוציה בתדר נקבעת <strong>רק</strong> מאורך הקטע בזמן $T$!"</li>
+            <li><strong>קריטריון המרצה במפתח הבוחן:</strong> הפרדת שתי אונות שוות-אמפליטודה דורשת אי-שוויון <strong>חזק</strong>:
+              $$\frac{2}{T} < \Delta f \iff \boxed{T > \frac{2}{\Delta f}}$$</li>
+            <li><code>SP_Class6_DFT.pdf</code> <strong>שקפים 18–24:</strong> ריפוד באפסים והעלאת $f_s$ (ללא הארכת $T$) <strong>אינם</strong> מצרים את האונה!</li>
+          </ul></li>
+      </ul>`,
+      derivation: R`<ol>
+        <li><strong>קריאת רוחב האונה מהגרף:</strong> הפיק ב-$10\,\mathrm{Hz}$, האפסים ב-$9\,\mathrm{Hz}$ ו-$11\,\mathrm{Hz} \implies$ רוחב האונה הראשית (null-to-null) הוא $11 - 9 = 2\,\mathrm{Hz} = \mathbf{2/T}$.</li>
+        <li><strong>חישוב משך ההקלטה הנדרש:</strong> המרווח בין שני התדרים הוא $\Delta f = 10.5 - 10 = \mathbf{0.5\,\mathrm{Hz}}$.
+          $$\frac{2}{T} < 0.5 \implies \mathbf{T > 4\,\mathrm{s}}.$$</li>
+        <li><strong>למה (ג) ("2 שניות כי הרזולוציה $1/T$") היא מלכודת קטלנית?</strong>
+          <ul>
+            <li>ב-$T=2\,\mathrm{s}$, רוחב האונה הראשית הוא $2/2 = 1\,\mathrm{Hz}$ — התדר $10.5\,\mathrm{Hz}$ נופל בדיוק על האפס של $10\,\mathrm{Hz}$ (שתי האונות חופפות עד השיא!).</li>
+            <li>ב-$T=4\,\mathrm{s}$ בדיוק, האפס של $10\,\mathrm{Hz}$ ($10.25$) והאפס של $10.5\,\mathrm{Hz}$ ($10.25$) רק נוגעים — רק עבור <strong>$T > 4\,\mathrm{s}$</strong> מתקבלים שני פיקים מופרדים לחלוטין!</li>
+          </ul></li>
+        <li><strong>פסילת (א) ו-(ב):</strong> הכפלת $f_s$ בלי להאריך $T$ לא משנה את $2/T$; ריפוד באפסים רק דוגם את אותה עקומת sinc בצפיפות גבוהה יותר.</li>
+        <li><strong>איך זה יכול להשתנות במועד ב'?</strong>
+          <ul>
+            <li><strong>שינוי המרווח $\Delta f$</strong> (למשל $10\,\mathrm{Hz}$ ו-$10.25\,\mathrm{Hz} \implies \Delta f=0.25 \implies T > 2/0.25 = \mathbf{8\,\mathrm{s}}$; או $10$ ו-$12\,\mathrm{Hz} \implies T > 1\,\mathrm{s}$).</li>
+            <li><strong>מעבר לחלון Hanning / Hamming (<code>SP_Class4</code> שקפים 25–26):</strong> רוחב האונה הראשית כפול — <strong>$\mathbf{4/T}$</strong>! לכן להפרדת $\Delta f=0.5\,\mathrm{Hz}$ בחלון Hanning נדרש $4/T < 0.5 \implies \mathbf{T > 8\,\mathrm{s}}$!</li>
+            <li><strong>רכיב חלש ליד רכיב חזק (הבדל 40–60 dB, <code>SP_Class4</code> שקף 27):</strong> האונה הצדית של חלון מלבני ($-13.3\,\mathrm{dB}$) בולעת את הרכיב החלש $\implies$ הפתרון הוא <strong>מעבר לחלון Hanning / Hamming</strong> (לא ריפוד ולא העלאת $f_s$)!</li>
+          </ul></li>
+      </ol>`,
+      mistakes: R`<ul>
+        <li>להתבלבל בין מרווח הבינים $1/T$ לבין רוחב האונה הראשית מאפס-לאפס $2/T$ (ולבחור ב-$T=2\,\mathrm{s}$ במקום $T > 4\,\mathrm{s}$!).</li>
+        <li>להאמין שריפוד באפסים או הכפלת $f_s$ משפרים רזולוציה.</li>
+      </ul>`,
+      figure: { type: "resolution-lobe", f1: 10, f2: 10.5, T: 1, win: "rect", interactive: true }
+    },
+
+    {
+      id: "moed-a-2026-q4",
+      group: "moed-a-2026",
+      groupTitle: "בוחן מועד א' — דצמבר 2026 (הבוחן שהיה! · 30 דק' · 5 שאלות)",
+      shortLabel: "מועד א' 2026 · ש' 4",
+      shortTopic: "DFT (k=5, 95) וריפוד",
+      topicId: "dft",
+      arch: "T7",
+      priority: "P0",
+      title: "מועד א' (דצמבר 2026) — שאלה 4: פיקים ב-k=5 ו-k=95, מראה וריפוד ל-400",
+      source: "Bohan_1 Moed A 2027.pdf Q4 · SP_Class6 Slides 7–12, 18–24, 30 · tut3.pdf",
+      question: R`$N = 100$ דגימות בקצב $f_s = 100$ הרץ, כלומר חלון של שנייה ($T=1\,\mathrm{s}$). $X[k]$ מחושב בחלוקה ב-$N$. שני הפיקים הירוקים בגובה $1/2$, ושאר הבינים אפס ($k=5$ ו-$k=95$).<br>
+        <strong>איזו טענה נכונה?</strong>
+        <ol type="א">
+          <li>יש קוסינוס של $5$ הרץ וקוסינוס נוסף של $45$ הרץ. בן הזוג של $k=5$ הוא $k = N/2 - 5$.</li>
+          <li>נכנסים חמישה מחזורים שלמים. הפיקים ב-$k=5$ וב-$k = N-k = 95$, כל אחד בגובה $1/2$, והאמפליטודה היא $1$. ריפוד ל-$400$ דגימות מעביר את הפיק ל-$k=20$, עדיין בתדר $5$ הרץ, ולא משפר את ההפרדה.</li>
+          <li>$k=95$ הוא קוסינוס שני, בתדר $95$ הרץ, שנכנס בנפרד מהקוסינוס של $5$ הרץ.</li>
+          <li>גובה $1/2$ פירושו אמפליטודה $1/2$. ריפוד באפסים מצמצם את רוחב הפיק, כי יש יותר בינים.</li>
+        </ol>`,
+      quickAnswer: R`<strong>התשובה הנכונה: ב'.</strong> $T=1\,\mathrm{s} \implies f_k = k\,\mathrm{Hz}$, נכנסים 5 מחזורים שלמים ($k=5$ ובן זוג מראה $N-k = 95$, לא $N/2-5=45$!). גובה $1/2 \implies A=1$. ריפוד ל-$L=400$: $\Delta f_{\text{pad}}=0.25\,\mathrm{Hz} \implies k_{\text{new}} = 5/0.25 = \mathbf{20}$ (עדיין $5\,\mathrm{Hz}$, וללא שיפור הפרדה!).`,
+      strategy: R`<ul>
+        <li><strong>מקורות בשקפי ההרצאה:</strong>
+          <ul>
+            <li><code>SP_Class6_DFT.pdf</code> <strong>שקף 30 (שאלת חזרה כמעט זהה מילה במילה!):</strong> "דוגמים 100 נקודות בחלון שמכיל 5 מחזורים של אות סינוס — באיזה $k$-ים יופיעו פיקים?" $\implies$ <strong>$5$ ו-$95$</strong>!</li>
+            <li><code>SP_Class6</code> <strong>שקפים 19–24 (ריפוד באפסים):</strong> ריפוד ל-$L$ משנה את המרווח ל-$f_s/L$ (לכן $k \to k\cdot L/N$) אך משאיר את התדר בהרץ ואת רוחב האונה הראשית ללא שינוי!</li>
+          </ul></li>
+      </ul>`,
+      derivation: R`<ol>
+        <li><strong>זמן הקלטה ותדר:</strong> $T = N/f_s = 100/100 = 1\,\mathrm{s} \implies \Delta f = 1\,\mathrm{Hz}$, ולכן $k=5$ הוא $5\,\mathrm{Hz}$ (בדיוק 5 מחזורים שלמים בחלון של שנייה $\implies$ אפס זליגה!).</li>
+        <li><strong>בן-זוג המראה:</strong> לאות ממשי $X[N-k] = X^*[k]$, ולכן בן הזוג של $k=5$ הוא $100 - 5 = \mathbf{95}$ (מייצג $-5\,\mathrm{Hz}$ — לא תדר נוסף של $95\,\mathrm{Hz}$ ולא $N/2-5=45$!).</li>
+        <li><strong>אמפליטודה:</strong> בנירמול $1/N$, גובה כל פיק הוא $A/2 = 1/2 \implies \mathbf{A = 1}$.</li>
+        <li><strong>ריפוד באפסים מ-$N=100$ ל-$L=400$:</strong> $\Delta f_{\text{pad}} = \frac{100}{400} = 0.25\,\mathrm{Hz} \implies k_{\text{new}} = \frac{5}{0.25} = \mathbf{20}$ (ובן הזוג $400-20=380$). התדר נשאר $5\,\mathrm{Hz}$ ורוחב האונה נשאר $2/T = 2\,\mathrm{Hz}$ (אין שיפור הפרדה!).</li>
+        <li><strong>איך זה יכול להשתנות במועד ב'?</strong>
+          <ul>
+            <li><strong>חלון $T \ne 1\,\mathrm{s}$</strong> (למשל $N=200, f_s=100 \implies T=2\,\mathrm{s}, \Delta f=0.5\,\mathrm{Hz}$, אז $k=10$ הוא עדיין $5\,\mathrm{Hz}$ ובן הזוג $k=190$!).</li>
+            <li><strong>הכפלת $N$ בהקלטה כפולה ($T\to 2T$) מול הכפלת $f_s$ ב-$T$ קבוע (<code>SP_Class6</code> שקף 12!):</strong> בהקלטה כפולה $k$ מוכפל וההפרדה משתפרת פי 2 אבל $f_N$ לא גדל; בהכפלת $f_s$ ב-$T$ קבוע $k$ ו-$\Delta f$ <em>לא משתנים</em> ורק $f_N$ מוכפל!</li>
+            <li><strong>גובה פיק שונה מ-$1/2$</strong> (למשל $|X[k]|=1.5 \implies A=3$) או <strong>נירמול סטנדרטי ללא $1/N$</strong> ($|X[k]| = N\cdot A/2 = 50$)!</li>
+            <li><strong>מספר לא שלם של מחזורים</strong> ($5.5\,\mathrm{Hz}$ ב-$T=1\,\mathrm{s}$) $\implies$ זליגה ספקטרלית שריפוד אינו מעלים!</li>
+          </ul></li>
+      </ol>`,
+      mistakes: R`<ul>
+        <li>לחשב בן-זוג מראה כ-$N/2 - k = 45$ במקום $N - k = 95$.</li>
+        <li>להאמין ש-$k=95$ הוא תדר שני של $95\,\mathrm{Hz}$, או שריפוד באפסים מצמצם את רוחב הפיק.</li>
+      </ul>`,
+      figure: { type: "dft-tutorial", f: 5, fs: 100, N: 100, A: 1, wave: "cos", normMode: "norm-N" }
+    },
+
+    {
+      id: "moed-a-2026-q5",
+      group: "moed-a-2026",
+      groupTitle: "בוחן מועד א' — דצמבר 2026 (הבוחן שהיה! · 30 דק' · 5 שאלות)",
+      shortLabel: "מועד א' 2026 · ש' 5",
+      shortTopic: "דגימה 30/70/130 vs 40",
+      topicId: "sampling",
+      arch: "T5",
+      priority: "P0",
+      title: "מועד א' (דצמבר 2026) — שאלה 5: אילו תדרים מפיקים דגימות זהות לקוסינוס 30 Hz?",
+      source: "Bohan_1 Moed A 2027.pdf Q5 · SP_Class5 Slides 16–22",
+      question: R`דגימות בקצב $f_s = 100$ הרץ (נקודות ירוקות). העקומה הכחולה היא קוסינוס של $30$ הרץ שעובר דרכן.<br>
+        <strong>איזה תדר לא יכול להיות האות שלפני הדגימה?</strong>
+        <ol type="א">
+          <li>$30$ הרץ.</li>
+          <li>$70$ הרץ.</li>
+          <li>$130$ הרץ.</li>
+          <li>$40$ הרץ.</li>
+        </ol>`,
+      quickAnswer: R`<strong>התשובה הנכונה: ד' ($40\,\mathrm{Hz}$)!</strong> התדרים שמפיקים דגימות זהות לקוסינוס $30\,\mathrm{Hz}$ בקצב $f_s=100\,\mathrm{Hz}$ הם $f = |100m \pm 30| = \mathbf{30,\; 70,\; 130,\; 170,\; 230\dots\,\mathrm{Hz}}$. התדר $40\,\mathrm{Hz} < f_N = 50\,\mathrm{Hz}$ נמצא מתחת לנייקוויסט, אינו מתקפל ומייצר דגימות שונות (ב-$n=5$: $\cos(3\pi)=-1$ מול $\cos(4\pi)=+1$)!`,
+      strategy: R`<ul>
+        <li><strong>מקורות בשקפי ההרצאה:</strong>
+          <ul>
+            <li><code>SP_Class5_SamplingEx.pdf</code> <strong>שקפים 16–18, 22 (מקורות אפשריים להתחזות ושאלת חזרה):</strong>
+              $$f_{\text{possible}} = |m f_s \pm p|, \qquad m = 0, 1, 2, \dots$$</li>
+            <li><strong>הוכחה ישירה (מהמפתח הרשמי):</strong>
+              $$\cos\!\left(2\pi\cdot 70\frac{n}{100}\right) = \cos\!\left(2\pi n - 2\pi\cdot 30\frac{n}{100}\right) = \cos\!\left(2\pi\cdot 30\frac{n}{100}\right)$$
+              $$\cos\!\left(2\pi\cdot 130\frac{n}{100}\right) = \cos\!\left(2\pi n + 2\pi\cdot 30\frac{n}{100}\right) = \cos\!\left(2\pi\cdot 30\frac{n}{100}\right)$$</li>
+          </ul></li>
+      </ul>`,
+      derivation: R`<ol>
+        <li><strong>רשימת המקורות האפשריים עבור $p=30\,\mathrm{Hz}, f_s=100\,\mathrm{Hz}$:</strong>
+          <ul>
+            <li>$m=0 \implies \mathbf{30\,\mathrm{Hz}}$ (אפשרות א' — יכול להיות!).</li>
+            <li>$m=1 \implies 100-30 = \mathbf{70\,\mathrm{Hz}}$ (ב' — יכול!) וגם $100+30 = \mathbf{130\,\mathrm{Hz}}$ (ג' — יכול!).</li>
+            <li>$m=2 \implies 170,\; 230\,\mathrm{Hz}\dots$</li>
+          </ul></li>
+        <li><strong>הוכחה ש-$40\,\mathrm{Hz}$ (ד') אינו יכול להיות האות:</strong> $40\,\mathrm{Hz} < f_N = 50\,\mathrm{Hz}$, ובהצבת $n=5$ ($t=0.05\,\mathrm{s}$):
+          $$\cos(2\pi\cdot 30\cdot 0.05) = \cos(3\pi) = \mathbf{-1}, \qquad \cos(2\pi\cdot 40\cdot 0.05) = \cos(4\pi) = \mathbf{+1} \ne -1!$$</li>
+        <li><strong>איך זה יכול להשתנות במועד ב'? (שימו לב למלכודת הסינוס!!)</strong>
+          <ul>
+            <li><strong>טוויסט #1 (מלכודת סינוס!):</strong> אם העקומה הכחולה היא <strong>$\sin(2\pi\cdot 30t)$</strong> (סינוס במקום קוסינוס!):
+              $$\sin\!\left(2\pi\cdot 130\frac{n}{100}\right) = +\sin\!\left(2\pi\cdot 30\frac{n}{100}\right) \text{ (זהה!)}$$
+              $$\sin\!\left(2\pi\cdot 70\frac{n}{100}\right) = \mathbf{-}\sin\!\left(2\pi\cdot 30\frac{n}{100}\right) \text{ (הפוך סימן — אינו זהה!!)}$$
+              <strong>שנו בבורר הגרף למטה ל-"Sine" וראו את העיגולים האדומים על 70 Hz!</strong></li>
+            <li><strong>טוויסט #2:</strong> להפוך את השאלה ל-"איזה תדר <strong>כן יכול</strong> לייצר את הדגימות?" עם $f_s=80\,\mathrm{Hz}$ או $f_s=50\,\mathrm{Hz}$ (כמו שקף 22: $f_s=50, p=18 \implies 18, 32, 68, 82\,\mathrm{Hz}$!).</li>
+            <li><strong>טוויסט #3 (קצה נייקוויסט):</strong> דגימות מתחלפות $+1, -1, +1, -1$ ב-$f_s=100\,\mathrm{Hz}$ מתאימות ל-$50, 150, 250\,\mathrm{Hz}$ (קוסינוס), ואילו סינוס ב-$50\,\mathrm{Hz}$ נותן $0$ בכל דגימה!</li>
+          </ul></li>
+      </ol>`,
+      mistakes: R`<ul>
+        <li>לא לשים לב למילה <strong>"לא יכול"</strong> ולבחור $70$ או $130\,\mathrm{Hz}$.</li>
+        <li>במועד ב' — אם יש סינוס במקום קוסינוס, לשכוח ש-$f_s - p$ הופך סימן (רק $m f_s + p$ שומר על אותו סימן של סינוס!).</li>
+      </ul>`,
+      figure: { type: "sampling-time-alias", fs: 100, fBase: 30, wave: "cos", tEnd: 0.1, candidates: [30, 70, 130, 40], interactive: true }
+    },
+
+    /* ===================== MOED B 2026 PREDICTED PARALLEL QUESTIONS (5 FULL SOLUTIONS!) ===================== */
+    {
+      id: "moed-b-2026-pred-q1",
+      group: "moed-b-2026-pred",
+      groupTitle: "תחזית מועד ב' 2026 — 5 שאלות מקבילות עם שינויים צפויים (ופתרון מלא)",
+      shortLabel: "תחזית ב' · ש' 1",
+      shortTopic: "טור פורייה (T=2 + DC)",
+      topicId: "fs",
+      arch: "T2",
+      priority: "P0",
+      title: "תחזית מועד ב' — שאלה 1: |cₖ| עם מחזור T=2s וקו DC (k=0, ±4)",
+      source: "Moed B Predictor (based on Moed A 2026 Q1 · SP_Class2 Slides 22–25, 30)",
+      question: R`הגרף מציג $|c_k|$ של אות מחזורי שמחזורו <strong>$T = 2$ שניות</strong>. יש קווים רק ב-$k=0$ בגובה $2$, וב-$k=\pm 4$ בגובה $1.5$ כל אחד.<br>
+        <strong>איזו טענה נכונה?</strong>
+        <ol type="א">
+          <li>האות הוא בהכרח $4 + 3\cos(8\pi t)$.</li>
+          <li>קבוע ה-DC הוא $2$, האמפליטודה של הרכיב המחזורי היא $3$, תדרו $2$ הרץ, והפאזה אינה ידועה (גם $2 + 3\sin(4\pi t)$ מתאים).</li>
+          <li>קבוע ה-DC הוא $2$, האמפליטודה היא $1.5$, והתדר הוא $4$ הרץ.</li>
+          <li>ההספק הממוצע של האות הוא $2^2 + 1.5^2 = 6.25$.</li>
+        </ol>`,
+      quickAnswer: R`<strong>התשובה הנכונה: ב'.</strong> $f_0 = 1/T = 0.5\,\mathrm{Hz} \implies f = 4\cdot 0.5 = \mathbf{2\,\mathrm{Hz}}$ ($4\pi t$). קבוע DC הוא $c_0 = \mathbf{2}$ (לא מכפילים ב-2!). אמפליטודת הגל: $A = 2|c_{\pm 4}| = \mathbf{3}$, הפאזה לא ידועה! (ופרסוול: $P = 2^2 + 2\cdot 1.5^2 = \mathbf{8.5}$, לא $6.25$!).`,
+      strategy: R`<ul>
+        <li>שלושה שינויים טיפוסיים של מועד ב' מעל מועד א' Q1: (1) $T=2\,\mathrm{s}$ (לא $1\,\mathrm{s}$!); (2) הוספת קו $k=0$ (DC לא מוכפל ב-2!); (3) מסיח פרסוול ששוכח לסכום גם $k=+4$ וגם $k=-4$.</li>
+      </ul>`,
+      derivation: R`<ol>
+        <li><strong>תדר הבסיס והטון:</strong> $T=2\,\mathrm{s} \implies f_0 = \frac{1}{2} = 0.5\,\mathrm{Hz}$. הקו ב-$k=\pm 4$ יושב בתדר $f = 4\cdot 0.5 = \mathbf{2\,\mathrm{Hz}}$ (כלומר $2\pi f t = 4\pi t$).</li>
+        <li><strong>רכיב DC ואמפליטודה:</strong> ב-$k=0$ יש קו יחיד ולכן $\mathrm{DC} = c_0 = \mathbf{2}$ (אם $c_0$ היה שלילי, $|c_0|$ היה עדיין $2$). ב-$k=\pm 4$ יש שני קווים $\implies A = 2\cdot 1.5 = \mathbf{3}$.</li>
+        <li><strong>פאזה ופרסוול:</strong> $|c_k|$ לא שומר פאזה, ולכן $2+3\cos(4\pi t)$ ו-$2+3\sin(4\pi t)$ נותנים גרף זהה. ההספק הממוצע הוא $P = |c_0|^2 + |c_{-4}|^2 + |c_{+4}|^2 = 4 + 2.25 + 2.25 = \mathbf{8.5}$ (ולכן ד' שגויה!).</li>
+      </ol>`,
+      mistakes: R`<ul>
+        <li>להכפיל גם את $c_0$ ב-2 (רק $k\ne 0$ מתפצל לשני קווים!), או לקרוא $k=4$ כ-$4\,\mathrm{Hz}$ בלי לחלק ב-$T=2\,\mathrm{s}$.</li>
+      </ul>`,
+      figure: { type: "fs-magnitude-stem", T: 2, kmax: 5, stems: [{ k: -4, mag: 1.5 }, { k: 0, mag: 2 }, { k: 4, mag: 1.5 }], interactive: true }
+    },
+
+    {
+      id: "moed-b-2026-pred-q2",
+      group: "moed-b-2026-pred",
+      groupTitle: "תחזית מועד ב' 2026 — 5 שאלות מקבילות עם שינויים צפויים (ופתרון מלא)",
+      shortLabel: "תחזית ב' · ש' 2",
+      shortTopic: "מלבן (חציית B / הזזה)",
+      topicId: "ft",
+      arch: "T3",
+      priority: "P0",
+      title: "תחזית מועד ב' — שאלה 2: מלבן עם אפסים ב-±2 Hz ו-X(0)=3 + חציית רוחב",
+      source: "Moed B Predictor (based on Moed A 2026 Q2 · SP_Class3 Slides 7, 11–13 · SP_Class4 Slide 3)",
+      question: R`הגרף מציג $X(f)$ של מלבן ממורכז: $X(0) = 3$, והאפסים הראשונים ב-$f = \pm 2\,\mathrm{Hz}$.<br>
+        <strong>איזו טענה נכונה?</strong>
+        <ol type="א">
+          <li>רוחב המלבן $B = 2\,\mathrm{s}$ וגובהו $A = 1.5$. אם חוצים את הרוחב, האפס הראשון זז ל-$1\,\mathrm{Hz}$.</li>
+          <li>רוחב המלבן $B = 0.5\,\mathrm{s}$ וגובהו $A = 6$. אם חוצים את הרוחב ($B \to 0.25\,\mathrm{s}$), האפס הראשון זז ל-$4\,\mathrm{Hz}$ ו-$X(0)$ קטן ל-$1.5$.</li>
+          <li>רוחב המלבן $B = 0.5\,\mathrm{s}$ וגובהו $A = 6$. אם מזיזים את המלבן בזמן ב-$t_0=1\,\mathrm{s}$, גובה $X(0)$ והאפסים משתנים.</li>
+          <li>רוחב המלבן $B = 0.5\,\mathrm{s}$ וגובהו $A = 3$. האפס הראשון זז ל-$4\,\mathrm{Hz}$ רק אם מכפילים את הגובה.</li>
+        </ol>`,
+      quickAnswer: R`<strong>התשובה הנכונה: ב'.</strong> אפס ראשון $1/B = 2\,\mathrm{Hz} \implies \mathbf{B=0.5\,\mathrm{s}}$; שטח $X(0) = AB = 3 \implies \mathbf{A = 3/0.5 = 6}$. חציית הרוחב ($B'=0.25\,\mathrm{s}$) מקטינה את השטח לחצי ($X'(0)=1.5$) ומרחיקה את האפס הראשון ל-$1/0.25 = \mathbf{4\,\mathrm{Hz}}$! (הזזה בזמן אינה משנה את $|X(f)|$ או $X(0)$!).`,
+      strategy: R`<ul>
+        <li>בדיוק אותו זוג $AB\,\mathrm{sinc}(fB)$ ממועד א' Q2, אך עם $B < 1$ (אפס ב-$2\,\mathrm{Hz}$) וחציית רוחב במקום הכפלה + מסיח הזזה בזמן (<code>SP_Class4</code> שקף 3).</li>
+      </ul>`,
+      derivation: R`<ol>
+        <li>$f_{\text{zero},1} = \frac{1}{B} = 2\,\mathrm{Hz} \implies \mathbf{B = 0.5\,\mathrm{s}}$.</li>
+        <li>$X(0) = A\cdot B = 3 \implies A = \frac{3}{0.5} = \mathbf{6}$.</li>
+        <li>חציית הרוחב ($B' = 0.25\,\mathrm{s}$, אותו $A=6$): $X'(0) = 6\cdot 0.25 = \mathbf{1.5}$, והאפס הראשון ב-$\frac{1}{0.25} = \mathbf{4\,\mathrm{Hz}}$ (מלבן צר יותר בזמן $\implies$ sinc רחב יותר בתדר!).</li>
+        <li>למה (ג) שגויה? הזזה בזמן $x(t-1) \leftrightarrow X(f)e^{-j2\pi f}$ משנה רק פאזה; $|X(f)|$, $X(0)$ ומיקום האפסים אינם משתנים!</li>
+      </ol>`,
+      mistakes: R`<ul>
+        <li>להציב $B=2$ במקום $B = 1/2 = 0.5\,\mathrm{s}$ כשרואים אפס ב-$\pm 2\,\mathrm{Hz}$.</li>
+      </ul>`,
+      figure: { type: "rect-sinc-ft", B: 0.5, A: 6, fmax: 5, interactive: true }
+    },
+
+    {
+      id: "moed-b-2026-pred-q3",
+      group: "moed-b-2026-pred",
+      groupTitle: "תחזית מועד ב' 2026 — 5 שאלות מקבילות עם שינויים צפויים (ופתרון מלא)",
+      shortLabel: "תחזית ב' · ש' 3",
+      shortTopic: "רזולוציה (Hanning 4/T!)",
+      topicId: "windowing",
+      arch: "T4b",
+      priority: "P0",
+      title: "תחזית מועד ב' — שאלה 3: הפרדת 10 ו-10.5 Hz בחלון Hanning (רוחב 4/T!)",
+      source: "Moed B Predictor (based on Moed A 2026 Q3 · SP_Class4 Slides 22–27)",
+      question: R`מודדים שני קוסינוסים שווי-אמפליטודה בתדרים $10\,\mathrm{Hz}$ ו-$10.5\,\mathrm{Hz}$ באמצעות <strong>חלון Hanning</strong> (שרוחב האונה הראשית שלו מאפס-לאפס הוא $4/T$). קצב הדגימה גבוה.<br>
+        <strong>איזה אורך רשומה $T$ מפריד בין שתי האונות הראשיות שלהם?</strong>
+        <ol type="א">
+          <li>$T > 2$ שניות, כי מרווח הבינים $1/T$ קטן מ-$0.5\,\mathrm{Hz}$.</li>
+          <li>$T > 4$ שניות, בדיוק כמו בחלון מלבני.</li>
+          <li>$T > 8$ שניות, כי בחלון Hanning רוחב האונה הראשית הוא $4/T$ ודרוש $4/T < 0.5\,\mathrm{Hz}$.</li>
+          <li>מספיק $T = 1$ שנייה עם ריפוד באפסים פי $8$.</li>
+        </ol>`,
+      quickAnswer: R`<strong>התשובה הנכונה: ג' ($T > 8\,\mathrm{s}$)!</strong> בחלון Hanning (וגם Hamming), רוחב האונה הראשית מאפס-לאפס הוא <strong>$4/T$</strong> (כפול ממלבני $2/T$!). לכן דרוש $4/T < \Delta f = 0.5 \implies \mathbf{T > 8\,\mathrm{s}}$! (זכרו: מתי כן עוברים ל-Hanning/Hamming? כשיש רכיב <em>חלש</em> שטובע בזליגת $-13.3\,\mathrm{dB}$ של המלבן!).`,
+      strategy: R`<ul>
+        <li>במועד א' נשאלתם על חלון מלבני ($2/T < \Delta f \implies T > 2/\Delta f$). במועד ב' השינוי הצפוי ביותר הוא או שינוי $\Delta f$ (למשל $0.25\,\mathrm{Hz} \implies T > 8\,\mathrm{s}$) או החלפה לחלון Hanning/Hamming ($4/T < \Delta f \implies T > 4/\Delta f$)!</li>
+      </ul>`,
+      derivation: R`<ol>
+        <li>רוחב אונה ראשית של חלון Hanning (<code>SP_Class4</code> שקף 25): $W_{\text{main}} = \mathbf{4/T}$ (אפסים ראשונים ב-$\pm 2/T$, אונת צד $-31.5\,\mathrm{dB}$).</li>
+        <li>תנאי הפרדה עבור $\Delta f = 10.5 - 10 = 0.5\,\mathrm{Hz}$:
+          $$\frac{4}{T} < 0.5 \implies \mathbf{T > 8\,\mathrm{s}}.$$</li>
+        <li>ב-$T=4\,\mathrm{s}$ רוחב האונה של Hanning עדיין $4/4 = 1\,\mathrm{Hz} > 0.5\,\mathrm{Hz}$ (ממוזגים!).</li>
+      </ol>`,
+      mistakes: R`<ul>
+        <li>להשתמש ב-$2/T$ של חלון מלבני גם כשמצוין במפורש חלון Hanning או Hamming ($4/T$)!</li>
+      </ul>`,
+      figure: { type: "resolution-lobe", f1: 10, f2: 10.5, T: 1, win: "hanning", interactive: true }
+    },
+
+    {
+      id: "moed-b-2026-pred-q4",
+      group: "moed-b-2026-pred",
+      groupTitle: "תחזית מועד ב' 2026 — 5 שאלות מקבילות עם שינויים צפויים (ופתרון מלא)",
+      shortLabel: "תחזית ב' · ש' 4",
+      shortTopic: "DFT (T=2s · k=14,186)",
+      topicId: "dft",
+      arch: "T7",
+      priority: "P0",
+      title: "תחזית מועד ב' — שאלה 4: DFT בחלון T=2s (N=200, fs=100 Hz, k=14 ו-186, גובה 1.5)",
+      source: "Moed B Predictor (based on Moed A 2026 Q4 · SP_Class6 Slides 8, 12, 19–24, 30)",
+      question: R`נמדדו $N = 200$ דגימות בקצב $f_s = 100\,\mathrm{Hz}$ (חלון של $T = 2\,\mathrm{s}$). ב-DFT המנורמל ($1/N$) מופיעים שני פיקים בלבד ב-$k=14$ וב-$k=186$, כל אחד בגובה $1.5$.<br>
+        <strong>איזו טענה נכונה?</strong>
+        <ol type="א">
+          <li>התדר הוא $14$ הרץ, האמפליטודה $1.5$, ובן הזוג הוא $k = 186$.</li>
+          <li>התדר הוא $7$ הרץ (מרווח בינים $0.5\,\mathrm{Hz}$), נכנסים $14$ מחזורים שלמים, האמפליטודה היא $3$, וריפוד ל-$L=800$ מעביר את הפיק ל-$k=56$ בלי לשנות את ההפרדה.</li>
+          <li>אם במקום לרפד נכפיל את $f_s$ ל-$200\,\mathrm{Hz}$ באותו אורך $T=2\,\mathrm{s}$, הפיק יעבור ל-$k=28$ והרזולוציה תשתפר פי 2.</li>
+          <li>$k=186$ הוא רכיב שני ב-$93$ הרץ שעבר קיפול.</li>
+        </ol>`,
+      quickAnswer: R`<strong>התשובה הנכונה: ב'.</strong> $T = 200/100 = 2\,\mathrm{s} \implies \Delta f = 1/2 = 0.5\,\mathrm{Hz} \implies f = 14\cdot 0.5 = \mathbf{7\,\mathrm{Hz}}$ ($14$ מחזורים שלמים ב-2 שניות!). מראה: $200-14=186$. גובה $1.5 = A/2 \implies \mathbf{A=3}$. ריפוד פי 4 ($200\to 800$): $k = 14\cdot 4 = \mathbf{56}$ (עדיין $7\,\mathrm{Hz}$, ללא שיפור הפרדה!).`,
+      strategy: R`<ul>
+        <li>שלושה שינויי מועד ב' קלאסיים על מועד א' Q4: (1) $T = 2\,\mathrm{s}$ כך ש-$f_k \ne k$ ($f_k = k/2$!); (2) גובה פיק $1.5 \implies A=3$; (3) מסיח הכפלת $f_s$ ב-$T$ קבוע (<code>SP_Class6</code> שקף 12: ב-$T$ קבוע $\Delta f$ ו-$k$ אינם משתנים!).</li>
+      </ul>`,
+      derivation: R`<ol>
+        <li>$T = N/f_s = 200/100 = \mathbf{2\,\mathrm{s}} \implies \Delta f = f_s/N = 1/T = \mathbf{0.5\,\mathrm{Hz}}$.</li>
+        <li>תדר הפיק: $f_{14} = 14 \cdot 0.5 = \mathbf{7\,\mathrm{Hz}}$ (מספר המחזורים בחלון: $f\cdot T = 7\cdot 2 = 14 = k$ ✓!). בן הזוג הצמוד: $N - k = 200 - 14 = \mathbf{186}$.</li>
+        <li>אמפליטודה: $|C[14]| = A/2 = 1.5 \implies \mathbf{A = 3}$.</li>
+        <li>ריפוד ל-$L=800$ ($\times 4$): $\Delta f_{\text{pad}} = 100/800 = 0.125\,\mathrm{Hz} \implies k_{\text{new}} = 7/0.125 = \mathbf{56}$ (מראה $744$).</li>
+        <li>למה (ג) שגויה? הכפלת $f_s$ ל-$200\,\mathrm{Hz}$ ב-$T=2\,\mathrm{s}$ קבוע נותנת $N=400$, $\Delta f = 1/2 = 0.5\,\mathrm{Hz}$ (לא השתנה!) ו-$k = 7/0.5 = 14$ (נשאר $14$!) — רק $f_N$ גדל מ-$50$ ל-$100\,\mathrm{Hz}$!</li>
+      </ol>`,
+      mistakes: R`<ul>
+        <li>לקרוא $k=14$ כ-$14\,\mathrm{Hz}$ בלי להשתמש ב-$f_k = k/T = k f_s/N$!</li>
+      </ul>`,
+      figure: { type: "dft-tutorial", f: 7, fs: 100, N: 200, A: 3, wave: "cos", normMode: "norm-N" }
+    },
+
+    {
+      id: "moed-b-2026-pred-q5",
+      group: "moed-b-2026-pred",
+      groupTitle: "תחזית מועד ב' 2026 — 5 שאלות מקבילות עם שינויים צפויים (ופתרון מלא)",
+      shortLabel: "תחזית ב' · ש' 5",
+      shortTopic: "מלכודת סינוס בדגימה!",
+      topicId: "sampling",
+      arch: "T5",
+      priority: "P0",
+      title: "תחזית מועד ב' — שאלה 5: מלכודת הסינוס! sin(2π·30t) ב-fs=100 Hz (70 Hz הופך סימן!)",
+      source: "Moed B Predictor (Sine sign-flip twist on Moed A 2026 Q5 · SP_Class5 Slides 16–22)",
+      question: R`דגימות בקצב $f_s = 100$ הרץ נלקחות מ<strong>סינוס טהור</strong> $x(t) = \sin(2\pi\cdot 30\,t)$ (שימו לב: <strong>sin</strong>, לא cos!).<br>
+        <strong>איזה מהסינוסים הבאים <em>אינו</em> מפיק את אותן דגימות בדיוק?</strong>
+        <ol type="א">
+          <li>$\sin(2\pi\cdot 30\,t)$</li>
+          <li>$\sin(2\pi\cdot 130\,t)$</li>
+          <li>$\sin(2\pi\cdot 230\,t)$</li>
+          <li>$\sin(2\pi\cdot 70\,t)$</li>
+        </ol>`,
+      quickAnswer: R`<strong>התשובה הנכונה: ד' ($\sin(2\pi\cdot 70t)$)!!</strong> זו מלכודת מועד ב' קלאסית: לקוסינוס $\cos(2\pi\cdot 70\frac{n}{100}) = +\cos(2\pi\cdot 30\frac{n}{100})$, אך ל<strong>סינוס אי-זוגי</strong> מתקיים $\sin(2\pi\cdot 70\frac{n}{100}) = \sin(2\pi n - 2\pi\cdot 30\frac{n}{100}) = \mathbf{-\sin(2\pi\cdot 30\frac{n}{100})}$ (סימן הפוך בכל דגימה!). רק $f = m f_s + p = 30, 130, 230\dots$ מפיקים את אותן דגימות בדיוק!`,
+      strategy: R`<ul>
+        <li>תמיד בדקו אם האות הנתון הוא $\cos$ (פונקציה זוגית: $m f_s \pm p$ שניהם זהים!) או $\sin$ (פונקציה אי-זוגית: $m f_s + p$ זהה, ואילו $m f_s - p$ נותן <strong>מינוס האות</strong>!).</li>
+      </ul>`,
+      derivation: R`<ol>
+        <li><strong>בדיקת $f = 130\,\mathrm{Hz}$ ($f_s + 30$) ו-$230\,\mathrm{Hz}$ ($2f_s + 30$):</strong>
+          $$\sin\!\left(2\pi(100m + 30)\frac{n}{100}\right) = \sin\!\left(2\pi mn + 2\pi\cdot 30\frac{n}{100}\right) = \mathbf{+\sin\!\left(2\pi\cdot 30\frac{n}{100}\right)}\quad \checkmark$$</li>
+        <li><strong>בדיקת $f = 70\,\mathrm{Hz}$ ($f_s - 30$):</strong>
+          $$\sin\!\left(2\pi(100 - 30)\frac{n}{100}\right) = \sin\!\left(2\pi n - 2\pi\cdot 30\frac{n}{100}\right) = \mathbf{-\sin\!\left(2\pi\cdot 30\frac{n}{100}\right)}!$$
+          למשל ב-$n=1$ ($t=0.01\,\mathrm{s}$): $\sin(0.6\pi) \approx \mathbf{+0.951}$, ואילו $\sin(1.4\pi) \approx \mathbf{-0.951}$ — סימן הפוך!</li>
+        <li><strong>ומה עם ה-DFT (גודל $|X[k]|$)?</strong> ה-DFT במודולוס $|X[k]|$ של $\sin(2\pi\cdot 70t)$ עדיין ייתן פיקים בגובה $1/2$ ב-$k=30, 70$ (כי גודל מתעלם מהמינוס!), אך <strong>סדרת הדגימות בזמן $x[n]$ הפוכה בסימנה!</strong></li>
+      </ol>`,
+      mistakes: R`<ul>
+        <li>להחיל עיוורת את הכלל $|m f_s \pm p|$ של קוסינוס על דגימות זמן של <strong>סינוס</strong> בלי לבדוק את היפוך הסימן ב-$m f_s - p$!</li>
+      </ul>`,
+      figure: { type: "sampling-time-alias", fs: 100, fBase: 30, wave: "sin", tEnd: 0.1, candidates: [30, 130, 230, 70], interactive: true }
+    },
+
     /* ===================== MOED A (Dec 2025) ===================== */
     {
       id: "moed-a-q1",

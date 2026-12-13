@@ -219,6 +219,13 @@ window.SP = window.SP || {};
     /* 6. Canonical Deduplicated Solved Past Quizzes, Prep Q1-Q7 & DFT Tutorial (Direct Jump via solId!) */
     (SP.graphicalSolutions || []).forEach((g) => {
       const extraKw = [g.id, g.shortLabel || "", g.shortTopic || "", g.groupTitle, g.arch, "גרף", "פתרון גרפי", g.source, g.topicId];
+      if (g.id.startsWith("moed-a-2026-q")) extraKw.push("מועד א 2026", "דצמבר 2026", `שאלה ${g.id.slice(-1)}`, `q${g.id.slice(-1)}`);
+      if (g.id.startsWith("moed-b-2026-pred-q")) extraKw.push("מועד ב 2026", "תחזית מועד ב", "טוויסט", `שאלה ${g.id.slice(-1)}`);
+      if (g.id === "moed-a-2026-q3") extraKw.push("10.5", "4 שניות", "2/t", "רזולוציה");
+      if (g.id === "moed-a-2026-q4") extraKw.push("k=5", "95", "400", "20");
+      if (g.id === "moed-a-2026-q5") extraKw.push("30", "70", "130", "40");
+      if (g.id === "moed-b-2026-pred-q3") extraKw.push("hanning", "4/t", "8 שניות");
+      if (g.id === "moed-b-2026-pred-q5") extraKw.push("סינוס 70", "היפוך סימן", "sin 30");
       if (g.id.startsWith("moed-a-q")) extraKw.push(`מועד א ${g.id.slice(-1)}`, `שאלה ${g.id.slice(-1)}`);
       if (g.id.startsWith("moed-b-q")) extraKw.push(`מועד ב ${g.id.slice(-1)}`, `שאלה ${g.id.slice(-1)}`);
       if (g.id === "moed-b-q3") extraKw.push("sin cos^2", "התנגשות", "היפוך סימן");

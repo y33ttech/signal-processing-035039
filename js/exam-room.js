@@ -674,7 +674,7 @@ delta, 5, 2</textarea>
   /* ======================= SELF-CONTAINED TOPIC WORKSPACE ======================= */
   let pastMode = "compact"; // "compact" (Exam Room default: single active card + lazy graphs) | "full" (Study all) | "quick" (Quick list)
   let pastGroup = "all";
-  let activeSolId = "moed-b-q3";
+  let activeSolId = "moed-a-2026-q1";
 
   function renderTopicWorkspace(topicId) {
     if (topicId === "calculators") {
@@ -688,14 +688,16 @@ delta, 5, 2</textarea>
 
       return `
         <div class="card" style="margin-bottom:12px">
-          <h2 style="margin-bottom:6px">בחנים משנה שעברה, שאלות הכנה ותרגול DFT — פתרונות גרפיים (${list.length} שאלות מקוריות)</h2>
-          <p style="color:var(--text-dim);margin:0"><strong>מצב ניווט מהיר (ברירת מחדל לבוחן):</strong> בחרו שאלה אחת — רק הגרפים שלה נטענים (Lazy Rendering). ללמידה רציפה עברו ל-"הצג הכל".</p>
+          <h2 style="margin-bottom:6px">מועד א' 2026 (פתרון מלא) + תחזית מועד ב' + בחני עבר והכנה (${list.length} פתרונות גרפיים)</h2>
+          <p style="color:var(--text-dim);margin:0"><strong>מצב ניווט מהיר (ברירת מחדל לבוחן):</strong> בחרו שאלה אחת — רק הגרפים שלה נטענים (Lazy Rendering), כולל הפניות מדויקות לשקפי ההרצאות וטוויסטים צפויים למועד ב'.</p>
         </div>
         <div class="sol-mode-bar">
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button type="button" class="btn sm ${pastGroup === "all" ? "primary" : ""}" data-pg="all">הכל (${list.length})</button>
-            <button type="button" class="btn sm ${pastGroup === "moed-a" ? "primary" : ""}" data-pg="moed-a">מועד א' (Q1–Q3)</button>
-            <button type="button" class="btn sm ${pastGroup === "moed-b" ? "primary" : ""}" data-pg="moed-b">מועד ב' (Q1–Q3)</button>
+            <button type="button" class="btn sm ${pastGroup === "moed-a-2026" ? "primary" : "marker"}" data-pg="moed-a-2026">מועד א' דצמ' 2026 (Q1–Q5)</button>
+            <button type="button" class="btn sm ${pastGroup === "moed-b-2026-pred" ? "primary" : ""}" data-pg="moed-b-2026-pred">תחזית מועד ב' 2026 (Q1–Q5)</button>
+            <button type="button" class="btn sm ${pastGroup === "moed-a" ? "primary" : ""}" data-pg="moed-a">מועד א' 2025 (Q1–Q3)</button>
+            <button type="button" class="btn sm ${pastGroup === "moed-b" ? "primary" : ""}" data-pg="moed-b">מועד ב' ינו' 2026 (Q1–Q3)</button>
             <button type="button" class="btn sm ${pastGroup === "prep" ? "primary" : ""}" data-pg="prep">שאלות הכנה (Q1–Q7)</button>
             <button type="button" class="btn sm ${pastGroup === "dft-tut" ? "primary" : ""}" data-pg="dft-tut">תרגול DFT · AA · חלונות</button>
           </div>
@@ -756,7 +758,8 @@ delta, 5, 2</textarea>
     }
     if (topicId === "pdfs") {
       const pdfs = [
-        { file: "00_emergency_sheet.pdf", title: "דף חירום מהיר (2–3 עמ') — נוסחאות ומלכודות", desc: "הדף הכי מהיר לשליפה תוך 5 שניות במהלך הבוחן.", primary: true },
+        { file: "06_moed_a_2026_and_moed_b_prep.pdf", title: "חדש! מועד א' דצמ' 2026 פתור + תחזית מועד ב' וטוויסטים", desc: "פתרון מלא עם הפניות לשקפים + 5 שאלות מקבילות למועד ב' וגרפים וקטוריים.", primary: true },
+        { file: "00_emergency_sheet.pdf", title: "דף חירום מהיר (2 עמ') — נוסחאות ומלכודות", desc: "הדף הכי מהיר לשליפה תוך 5 שניות במהלך הבוחן.", primary: true },
         { file: "05_master_exam_book.pdf", title: "החוברת המאוחדת המלאה (45+ עמ', 55 סימניות)", desc: "כל ההגדרות, אלגוריתמים, מקרי הבוחן והפתרונות בקובץ PDF אחד.", primary: true },
         { file: "01_definitions_and_formulas.pdf", title: "חלק 1: הגדרות מלאות, נוסחאות ו-12 מלכודות", desc: "טבלאות FS/FT/DFT, זהויות ואינטגרלים מוכנים." },
         { file: "02_working_flows.pdf", title: "חלק 2: אלגוריתמי פתרון (T1–T8)", desc: "זיהוי מהיר + אלגוריתמים + מטריצת רב-ברירה." },
@@ -899,8 +902,9 @@ delta, 5, 2</textarea>
           <p>סביבת פתרון מרוכזת לפי סוג שאלה — תבניות, נוסחאות עם מקור, מחשבונים מדויקים, פתרונות עבר ואנציקלופדיית אמת/שקר.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <a href="pdfs/00_emergency_sheet.pdf" target="_blank" class="btn marker sm">${SP.icon.pdf(14)} דף חירום (2 עמ')</a>
-          <a href="pdfs/05_master_exam_book.pdf" target="_blank" class="btn sm" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.28)">${SP.icon.pdf(14)} חוברת מלאה (45 עמ')</a>
+          <a href="pdfs/06_moed_a_2026_and_moed_b_prep.pdf" target="_blank" class="btn marker sm">${SP.icon.pdf(14)} מועד א' 2026 + מועד ב'</a>
+          <a href="pdfs/00_emergency_sheet.pdf" target="_blank" class="btn sm" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.28)">${SP.icon.pdf(14)} דף חירום (2 עמ')</a>
+          <a href="pdfs/05_master_exam_book.pdf" target="_blank" class="btn sm" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.28)">${SP.icon.pdf(14)} חוברת מלאה</a>
         </div>
       </div>
 

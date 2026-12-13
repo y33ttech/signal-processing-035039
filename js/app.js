@@ -85,22 +85,22 @@ window.SP = window.SP || {};
         </div>
       </section>
 
-      <!-- Prominent Offline Exam Package v1.0 Card -->
+      <!-- Prominent Offline Exam Package v2.0 (Moed A 2026 + Moed B Prep!) Card -->
       <section class="offline-dl-card">
         <div style="max-width:620px">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
-            <span class="tag ok">גרסה סופית מאומתת v1.0</span>
+            <span class="tag ok">גרסה v2.0 — כולל מועד א' דצמ' 2026 + הכנה למועד ב'!</span>
             <span class="tag arch">100% אופליין · מצב טיסה</span>
           </div>
-          <h2 style="margin:0 0 4px;font-size:1.15rem">ערכת הבוחן האופליין — מוכנה למצב טיסה</h2>
+          <h2 style="margin:0 0 4px;font-size:1.15rem">ערכת הבוחן האופליין — פתרון מועד א' 2026 + תחזית וסימולציות מועד ב'</h2>
           <p style="margin:0;font-size:0.9rem;color:var(--text-dim)">
-            ${(SP.graphicalSolutions || []).length} פתרונות גרפיים (כולל כל 5 משימות DFT), ${SP.questions.length} שאלות תרגול, ${(SP.mockExams || []).length} בחנים מדמים חדשים, 8 מחשבונים ו-6 חוברות PDF. הורידו וחלצו מראש, ובדקו פתיחה מקומית לפני הבוחן.
+            ${(SP.graphicalSolutions || []).length} פתרונות גרפיים (כולל 5 שאלות מועד א' 2026 עם הפניות שקפים + 5 מקבילות למועד ב'), ${SP.questions.length} שאלות תרגול, 2 סימולציות מועד ב' (30 דק'), 8 מחשבונים ו-7 חוברות PDF.
           </p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <a href="exam.html" class="btn marker sm">${SP.icon.shield(14)} חדר בוחן נקי (exam.html)</a>
-          <a href="START-HERE.html" class="btn primary sm">מדריך אופליין (START-HERE)</a>
-          <a href="pdfs/00_emergency_sheet.pdf" target="_blank" class="btn sm">${SP.icon.pdf(14)} דף חירום (2 עמ')</a>
+          <a href="exam.html#past-exams" class="btn marker sm">${SP.icon.shield(14)} מועד א' 2026 + מועד ב'</a>
+          <a href="#exam/run/moed-b-2026-sim-1" class="btn primary sm">${SP.icon.clock(14)} סימולציית מועד ב' (30 דק')</a>
+          <a href="pdfs/06_moed_a_2026_and_moed_b_prep.pdf" target="_blank" class="btn sm">${SP.icon.pdf(14)} PDF מועד א'+ב'</a>
         </div>
       </section>
 

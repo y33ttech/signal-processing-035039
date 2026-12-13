@@ -83,7 +83,8 @@ const expected = {
   "samp-08": 0.25,
   "sig-07": 6,
   "graph-01": 4,
-  "graph-06": 20
+  "graph-06": 20,
+  "moedb26-02": 8.5
 };
 
 const skillIds = new Set(skills.map((s) => s.id));
@@ -175,8 +176,8 @@ if (!Array.isArray(concepts) || concepts.length < 20) {
 if (!Array.isArray(mockExams) || mockExams.length < 3) {
   fail("mockExams", `Expected >= 3 symbolic mock exams, got ${mockExams ? mockExams.length : 0}`);
 }
-if (!Array.isArray(graphicalSolutions) || graphicalSolutions.length < 16) {
-  fail("graphicalSolutions", `Expected >= 16 structured graphical solutions, got ${graphicalSolutions ? graphicalSolutions.length : 0}`);
+if (!Array.isArray(graphicalSolutions) || graphicalSolutions.length < 26) {
+  fail("graphicalSolutions", `Expected >= 26 structured graphical solutions, got ${graphicalSolutions ? graphicalSolutions.length : 0}`);
 }
 const searchBenchmarks = [
   ["bn", (r) => /b_n|פורייה|סדרה|טור/.test(r.title + " " + r.snippet)],

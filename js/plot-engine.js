@@ -1271,6 +1271,325 @@ window.SP = window.SP || {};
     wireZoomButtons(container);
   }
 
+  /* ==========================================================================
+     11. MOED A (DEC 2026) & MOED B PREDICTED VISUAL PLOT PRIMITIVES
+     ========================================================================== */
+  // 11a. Two-sided Fourier Series |c_k| Magnitude Spectrum (Moed A 2026 Q1 + Moed B twists)
+  function renderFSMagnitudeStemWidget(container, cfg) {
+    const uid = "fsm-" + Math.random().toString(36).slice(2, 8);
+    const kmax = cfg.kmax || 5;
+    const T = cfg.T || 1;
+    const stems = cfg.stems || [{ k: -3, mag: 0.5 }, { k: 3, mag: 0.5 }];
+    const yLimMax = cfg.ymax || Math.max(0.8, ...stems.map((s) => s.mag)) * 1.45;
+
+    const xticks = [];
+    for (let k = -kmax; k <= kmax; k++) xticks.push(k);
+    const g = makeSvg({
+      xlim: [-kmax - 0.5, kmax + 0.5], ylim: [0, yLimMax],
+      xticks, xlabel: "אינדקס הרמוניה k", ylabel: "|c_k|",
+      title: cfg.title || `ספקטרום אמפליטודה דו-צדדי |c_k| (T = ${T} s, f_0 = ${fmt(1 / T, 2)} Hz)`,
+      height: 205
+    });
+    let layers = "";
+    for (const s of stems) {
+      const col = s.k === 0 ? "#0f766e" : "#1d4ed8";
+      const lbl = s.k === 0 ? `DC=${fmt(s.mag, 2)}` : `${fmt(s.mag, 2)}`;
+      layers += stemSvg(s.k, s.mag, g.sx, g.sy, col, lbl);
+    }
+
+    if (!cfg.interactive) {
+      container.innerHTML = wrapFigure(cfg.title || "ספקטרום דו-צדדי |c_k|", g.render(layers), cfg.caption || "");
+      wireZoomButtons(container);
+      return;
+    }
+
+    // Interactive phase-ambiguity companion time plot (cos vs sin vs shifted cos -> IDENTICAL |c_k|!)
+    const posStem = stems.find((s) => s.k > 0) || { k: 3, mag: 0.5 };
+    const dcStem = stems.find((s) => s.k === 0);
+    const dcVal = dcStem ? dcStem.mag : 0;
+    const A = 2 * posStem.mag;
+    const fTone = posStem.k / T;
+
+    function buildTimeSvg(mode) {
+      const gt = makeSvg({
+        xlim: [0, T], ylim: [dcVal - A * 1.35, dcVal + A * 1.35],
+        xlabel: `t [s] (מחזור אחד T = ${T} s)`, ylabel: "x(t)",
+        title: mode === "cos"
+          ? `${dcVal ? fmt(dcVal, 1) + " + " : ""}${fmt(A, 1)}·cos(2π·${fmt(fTone, 2)}t) — נותן בדיוק את אותו |c_k|!`
+          : mode === "sin"
+          ? `${dcVal ? fmt(dcVal, 1) + " + " : ""}${fmt(A, 1)}·sin(2π·${fmt(fTone, 2)}t) — נותן בדיוק את אותו |c_k|!`
+          : `${dcVal ? fmt(dcVal, 1) + " + " : ""}${fmt(A, 1)}·cos(2π·${fmt(fTone, 2)}t + 45°) — פאזה שונה, אותו |c_k|!`,
+        height: 205
+      });
+      const pts = [];
+      for (let i = 0; i <= 260; i++) {
+        const t = (i / 260) * T;
+        const ph = mode === "cos" ? 0 : mode === "sin" ? -Math.PI / 2 : Math.PI / 4;
+        pts.push([t, dcVal + A * Math.cos(2 * Math.PI * fTone * t + ph)]);
+      }
+      return gt.render(polyline(pts, gt.sx, gt.sy, mode === "sin" ? "svg-line-accent" : "svg-line-primary"));
+    }
+
+    container.innerHTML = `
+      <div class="sp-interactive-bar">
+        <span><strong>הדגמת אובדן פאזה ב-|c_k| (כל השלושה מפיקים גרף |c_k| זהה!):</strong></span>
+        <button type="button" class="btn sm primary" data-fm="cos">Cos (φ=0°)</button>
+        <button type="button" class="btn sm" data-fm="sin">Sin (φ=−90°)</button>
+        <button type="button" class="btn sm" data-fm="shift">Cos + 45°</button>
+      </div>
+      <div class="sp-fig-grid">
+        ${wrapFigure("1. ספקטרום הגודל |c_k| (מהנתון בבוחן)", g.render(layers), cfg.caption || `גובה קו ${fmt(posStem.mag, 2)} ב-k=±${posStem.k} ⟹ אמפליטודה A = 2·${fmt(posStem.mag, 2)} = ${fmt(A, 2)}, תדר f = ${posStem.k}/${T} = ${fmt(fTone, 2)} Hz.`)}
+        <div class="sp-fig">
+          <div class="sp-fig-head"><span class="sp-fig-title">2. אות בזמן (פאזה לא נראית ב-|c_k|!)</span><button type="button" class="btn sm sp-zoom-btn">הגדל</button></div>
+          <div class="sp-fig-canvas" id="${uid}-tplot">${buildTimeSvg("cos")}</div>
+          <div class="sp-fig-cap">שנו בין Cos ל-Sin: גרף הזמן זז בפאזה, אך |c_k| נשאר זהה לחלוטין!</div>
+        </div>
+      </div>`;
+    const tp = container.querySelector(`#${uid}-tplot`);
+    container.querySelectorAll("[data-fm]").forEach((b) => {
+      b.addEventListener("click", () => {
+        container.querySelectorAll("[data-fm]").forEach((x) => x.classList.toggle("primary", x === b));
+        tp.innerHTML = buildTimeSvg(b.dataset.fm);
+      });
+    });
+    wireZoomButtons(container);
+  }
+
+  // 11b. Centered Rectangle X(f) = A*B*sinc(f*B) with Interactive Width Scaling (Moed A 2026 Q2 + Moed B)
+  function renderRectSincFTWidget(container, cfg) {
+    const uid = "rsf-" + Math.random().toString(36).slice(2, 8);
+    const baseB = cfg.B || 1;
+    const baseA = cfg.A || 2;
+    const fmax = cfg.fmax || 3;
+    const sinc = (u) => Math.abs(u) < 1e-9 ? 1 : Math.sin(Math.PI * u) / (Math.PI * u);
+
+    function buildSvg(multB, multA = 1) {
+      const B = baseB * multB;
+      const A = baseA * multA;
+      const X0 = A * B;
+      const z1 = 1 / B;
+      const ymax = Math.max(X0 * 1.25, baseA * baseB * 2.2);
+      const ymin = -Math.max(X0 * 0.32, baseA * baseB * 0.55);
+      const g = makeSvg({
+        xlim: [-fmax, fmax], ylim: [ymin, ymax],
+        xlabel: "f [Hz]", ylabel: "X(f)",
+        title: `X(f) = A·B·sinc(fB)  |  B=${fmt(B, 2)} s, A=${fmt(A, 2)}  ⟹  X(0)=${fmt(X0, 2)}, אפס ראשון ±${fmt(z1, 2)} Hz`,
+        height: 215
+      });
+      const pts = [];
+      for (let i = 0; i <= 360; i++) {
+        const f = -fmax + (i / 360) * (2 * fmax);
+        pts.push([f, X0 * sinc(f * B)]);
+      }
+      let layers = polyline(pts, g.sx, g.sy, "svg-line-primary");
+      // First zeros red dashed lines
+      if (z1 <= fmax) {
+        layers += `<line x1="${g.sx(z1).toFixed(1)}" y1="${g.pad.t}" x2="${g.sx(z1).toFixed(1)}" y2="${(g.pad.t + g.ph).toFixed(1)}" stroke="#b42318" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+        layers += `<line x1="${g.sx(-z1).toFixed(1)}" y1="${g.pad.t}" x2="${g.sx(-z1).toFixed(1)}" y2="${(g.pad.t + g.ph).toFixed(1)}" stroke="#b42318" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+        layers += `<text x="${(g.sx(z1) + 4).toFixed(1)}" y="${(g.pad.t + 15).toFixed(1)}" class="svg-callout" fill="#b42318">+1/B=${fmt(z1, 2)}Hz</text>`;
+      }
+      // Green dot at X(0)
+      layers += `<circle cx="${g.sx(0).toFixed(1)}" cy="${g.sy(X0).toFixed(1)}" r="5" fill="#0f766e" stroke="#fff" stroke-width="1.4"/>`;
+      layers += `<text x="${(g.sx(0) + 9).toFixed(1)}" y="${(g.sy(X0) - 5).toFixed(1)}" class="svg-callout" fill="#0f766e">X(0) = ${fmt(X0, 2)}</text>`;
+      return g.render(layers);
+    }
+
+    if (!cfg.interactive) {
+      container.innerHTML = wrapFigure(cfg.title || "התמרת פורייה של מלבן ממורכז X(f)", buildSvg(1, 1), cfg.caption || "");
+      wireZoomButtons(container);
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="sp-interactive-bar">
+        <span><strong>ניסוי שינוי רוחב המלבן (דואליות זמן ⇔ תדר):</strong></span>
+        <button type="button" class="btn sm primary" data-rs="1|1">מקורי (B=${baseB}s, A=${baseA})</button>
+        <button type="button" class="btn sm" data-rs="2|1">הכפלת רוחב (2B → X(0) מוכפל, אפס חצוי!)</button>
+        <button type="button" class="btn sm" data-rs="0.5|1">חציית רוחב (0.5B → sinc רחב פי 2!)</button>
+        <button type="button" class="btn sm" data-rs="2|0.5">שטח קבוע (2B, 0.5A → X(0) קבוע, אנרגיה מתרכזת!)</button>
+      </div>
+      <div id="${uid}-box">${wrapFigure("התמרת פורייה X(f) = A·B·sinc(fB)", buildSvg(1, 1), "שימו לב: מיקום האפסים ±1/B תלוי רק ברוחב B! גובה השיא X(0)=A·B הוא השטח בזמן.")}</div>`;
+    const box = container.querySelector(`#${uid}-box`);
+    container.querySelectorAll("[data-rs]").forEach((b) => {
+      b.addEventListener("click", () => {
+        container.querySelectorAll("[data-rs]").forEach((x) => x.classList.toggle("primary", x === b));
+        const [mb, ma] = b.dataset.rs.split("|").map(Number);
+        box.innerHTML = wrapFigure("התמרת פורייה X(f) = A·B·sinc(fB)", buildSvg(mb, ma), `B=${fmt(baseB * mb, 2)} s, A=${fmt(baseA * ma, 2)} ⟹ X(0)=${fmt(baseA * ma * baseB * mb, 2)}, אפס ראשון ב-±${fmt(1 / (baseB * mb), 2)} Hz.`);
+        wireZoomButtons(box);
+      });
+    });
+    wireZoomButtons(container);
+  }
+
+  // 11c. Resolution Main-Lobe Separation Plot (Moed A 2026 Q3 + Moed B Hanning 4/T twist!)
+  function renderResolutionLobeWidget(container, cfg) {
+    const uid = "res-" + Math.random().toString(36).slice(2, 8);
+    const f1 = cfg.f1 || 10;
+    const f2 = cfg.f2 || 10.5;
+    const initT = cfg.T || 1;
+    const initWin = cfg.win || "rect"; // "rect" (2/T) or "hanning" (4/T)
+    const df = Math.abs(f2 - f1);
+    const sinc = (u) => Math.abs(u) < 1e-9 ? 1 : Math.sin(Math.PI * u) / (Math.PI * u);
+    const hanningMag = (u) => {
+      // Normalized Hanning FT magnitude: sinc(u) / (1 - u^2), peak=1 at u=0, first zero at u=±2!
+      if (Math.abs(Math.abs(u) - 1) < 1e-6) return 0.5;
+      return Math.abs(sinc(u) / (1 - u * u));
+    };
+
+    function buildSvg(T, win) {
+      const mult = win === "hanning" ? 4 : 2;
+      const halfWidth = (mult / 2) / T; // 1/T for rect, 2/T for hanning
+      const nullToNull = mult / T;
+      const span = Math.max(3, df * 5);
+      const g = makeSvg({
+        xlim: [f1 - span, f1 + span], ylim: [0, 0.72],
+        xlabel: "f [Hz]", ylabel: "|X(f)|",
+        title: `חלון ${win === "hanning" ? "Hanning (4/T)" : "מלבני (2/T)"} באורך T=${fmt(T, 2)} s  |  רוחב אונה = ${fmt(nullToNull, 2)} Hz מול Δf = ${fmt(df, 2)} Hz`,
+        height: 215
+      });
+      const pts = [];
+      for (let i = 0; i <= 360; i++) {
+        const f = (f1 - span) + (i / 360) * (2 * span);
+        const u = (f - f1) * T;
+        const m = win === "hanning" ? 0.5 * hanningMag(u) : 0.5 * Math.abs(sinc(u));
+        pts.push([f, m]);
+      }
+      let layers = polyline(pts, g.sx, g.sy, "svg-line-primary");
+      // First zeros of main lobe (red dashed)
+      const zL = f1 - halfWidth, zR = f1 + halfWidth;
+      if (zL >= f1 - span) layers += `<line x1="${g.sx(zL).toFixed(1)}" y1="${g.pad.t}" x2="${g.sx(zL).toFixed(1)}" y2="${(g.pad.t + g.ph).toFixed(1)}" stroke="#b42318" stroke-width="1.4" stroke-dasharray="3,3"/>`;
+      if (zR <= f1 + span) layers += `<line x1="${g.sx(zR).toFixed(1)}" y1="${g.pad.t}" x2="${g.sx(zR).toFixed(1)}" y2="${(g.pad.t + g.ph).toFixed(1)}" stroke="#b42318" stroke-width="1.4" stroke-dasharray="3,3"/>`;
+      // Second tone f2 (orange dashed)
+      layers += `<line x1="${g.sx(f2).toFixed(1)}" y1="${g.pad.t}" x2="${g.sx(f2).toFixed(1)}" y2="${(g.pad.t + g.ph).toFixed(1)}" stroke="#d97706" stroke-width="2" stroke-dasharray="6,3"/>`;
+      layers += `<text x="${(g.sx(f2) + 4).toFixed(1)}" y="${(g.pad.t + 16).toFixed(1)}" class="svg-callout" fill="#b45309">f₂ = ${fmt(f2, 2)} Hz</text>`;
+
+      const tCrit = mult / df;
+      const status = T > tCrit + 1e-6
+        ? { cls: "#0f766e", txt: `מופרדים! (${mult}/T = ${fmt(nullToNull, 2)} < Δf = ${fmt(df, 2)} Hz, כי T > ${fmt(tCrit, 2)} s)` }
+        : Math.abs(T - tCrit) < 1e-6
+        ? { cls: "#b45309", txt: `גבולי — האונות נוגעות בדיוק (T = ${fmt(tCrit, 2)} s)! עדיין נדרש T > ${fmt(tCrit, 2)} s!` }
+        : { cls: "#b42318", txt: `ממוזגים בתוך האונה! (רוחב ${fmt(nullToNull, 2)} Hz ≥ Δf = ${fmt(df, 2)} Hz — צריך T > ${fmt(tCrit, 2)} s)` };
+      layers += `<text x="${(g.pad.l + 6).toFixed(1)}" y="${(g.pad.t + 16).toFixed(1)}" class="svg-callout" fill="${status.cls}">${esc(status.txt)}</text>`;
+      return g.render(layers);
+    }
+
+    if (!cfg.interactive) {
+      container.innerHTML = wrapFigure(cfg.title || `אונה ראשית |X(f)| ב-f₁=${f1} Hz מול f₂=${f2} Hz`, buildSvg(initT, initWin), cfg.caption || "");
+      wireZoomButtons(container);
+      return;
+    }
+
+    const tCritRect = 2 / df;
+    container.innerHTML = `
+      <div class="sp-interactive-bar">
+        <span><strong>אורך רשומה T:</strong></span>
+        <button type="button" class="btn sm primary" data-rt="1">T = 1 s (מקורי)</button>
+        <button type="button" class="btn sm" data-rt="${fmt(1 / df, 1)}">T = ${fmt(1 / df, 1)} s (מלכודת 1/T!)</button>
+        <button type="button" class="btn sm" data-rt="${fmt(tCritRect, 1)}">T = ${fmt(tCritRect, 1)} s (אונות נוגעות!)</button>
+        <button type="button" class="btn sm" data-rt="${fmt(tCritRect + 1, 1)}">T = ${fmt(tCritRect + 1, 1)} s (מופרד!)</button>
+        <select id="${uid}-win" style="padding:4px 8px;border-radius:6px;border:1px solid var(--border-strong);background:var(--paper);color:var(--text)">
+          <option value="rect" ${initWin === "rect" ? "selected" : ""}>חלון מלבני (רוחב 2/T)</option>
+          <option value="hanning" ${initWin === "hanning" ? "selected" : ""}>חלון Hanning (רוחב 4/T! — טוויסט מועד ב')</option>
+        </select>
+      </div>
+      <div id="${uid}-box">${wrapFigure("רזולוציה והפרדת שני תדרים קרובים", buildSvg(initT, initWin), `כלל המפתח מהבוחן: הפרדה מלאה של שתי אונות דורשת 2/T < Δf (כלומר T > ${fmt(tCritRect, 2)} s במלבני, ו-T > ${fmt(4 / df, 2)} s ב-Hanning!).`)}</div>`;
+
+    let curT = initT, curW = initWin;
+    const box = container.querySelector(`#${uid}-box`);
+    const sel = container.querySelector(`#${uid}-win`);
+    const refresh = () => {
+      container.querySelectorAll("[data-rt]").forEach((b) => b.classList.toggle("primary", Math.abs(Number(b.dataset.rt) - curT) < 1e-6));
+      box.innerHTML = wrapFigure("רזולוציה והפרדת שני תדרים קרובים", buildSvg(curT, curW), `T = ${fmt(curT, 2)} s, חלון ${curW === "hanning" ? "Hanning (4/T)" : "מלבני (2/T)"}.`);
+      wireZoomButtons(box);
+    };
+    container.querySelectorAll("[data-rt]").forEach((b) => b.addEventListener("click", () => { curT = Number(b.dataset.rt); refresh(); }));
+    sel.addEventListener("change", () => { curW = sel.value; refresh(); });
+    wireZoomButtons(container);
+  }
+
+  // 11d. Time-Domain Sampling & Alias Curves (Moed A 2026 Q5 + Moed B Sine Sign-Flip Twist!)
+  function renderSamplingTimeAliasWidget(container, cfg) {
+    const uid = "sta-" + Math.random().toString(36).slice(2, 8);
+    const fs = cfg.fs || 100;
+    const p = cfg.fBase || 30;
+    const initWave = cfg.wave || "cos";
+    const tEnd = cfg.tEnd || 0.1;
+    const candidates = cfg.candidates || [p, fs - p, fs + p, p + 10];
+
+    function evalWave(freq, t, wave) {
+      return wave === "sin" ? Math.sin(2 * Math.PI * freq * t) : Math.cos(2 * Math.PI * freq * t);
+    }
+
+    function buildSvg(compareF, wave) {
+      const g = makeSvg({
+        xlim: [0, tEnd], ylim: [-1.4, 1.55],
+        xlabel: `t [s] (דגימות בקצב f_s = ${fs} Hz)`, ylabel: "x(t)",
+        title: `${wave === "sin" ? "סינוס" : "קוסינוס"} ${p} Hz (כחול) מול ${compareF} Hz (אדום מקווקו) על דגימות f_s = ${fs} Hz`,
+        height: 215
+      });
+      const basePts = [], cmpPts = [];
+      for (let i = 0; i <= 320; i++) {
+        const t = (i / 320) * tEnd;
+        basePts.push([t, evalWave(p, t, wave)]);
+        cmpPts.push([t, evalWave(compareF, t, wave)]);
+      }
+      let layers = "";
+      if (compareF !== p) {
+        layers += polyline(cmpPts, g.sx, g.sy, "", "stroke:#b42318;stroke-width:1.6;stroke-dasharray:5,3;opacity:0.85");
+      }
+      layers += polyline(basePts, g.sx, g.sy, "svg-line-primary");
+
+      // Sample points & check exact match!
+      let maxErr = 0, mismatchN = -1;
+      const nCount = Math.round(tEnd * fs);
+      for (let n = 0; n <= nCount; n++) {
+        const t = n / fs;
+        const yB = evalWave(p, t, wave);
+        const yC = evalWave(compareF, t, wave);
+        const err = Math.abs(yB - yC);
+        if (err > maxErr) { maxErr = err; mismatchN = n; }
+        layers += `<circle cx="${g.sx(t).toFixed(1)}" cy="${g.sy(yB).toFixed(1)}" r="4.2" fill="#0f766e" stroke="#fff" stroke-width="1.2"/>`;
+        if (err > 1e-4) {
+          layers += `<circle cx="${g.sx(t).toFixed(1)}" cy="${g.sy(yC).toFixed(1)}" r="3.8" fill="none" stroke="#b42318" stroke-width="1.8"/>`;
+        }
+      }
+      const matchMsg = maxErr < 1e-4
+        ? `זהה בכל הדגימות! ${compareF} Hz יכול לייצר את אותם ערכים!`
+        : `לא תואם! (הבדל ב-n=${mismatchN}: ${fmt(evalWave(p, mismatchN / fs, wave), 2)} מול ${fmt(evalWave(compareF, mismatchN / fs, wave), 2)}) — אינו יכול להיות האות!`;
+      layers += `<text x="${(g.pad.l + 6).toFixed(1)}" y="${(g.pad.t + 15).toFixed(1)}" class="svg-callout" fill="${maxErr < 1e-4 ? "#0f766e" : "#b42318"}">${esc(matchMsg)}</text>`;
+      return g.render(layers);
+    }
+
+    if (!cfg.interactive) {
+      container.innerHTML = wrapFigure(cfg.title || `דגימות בקצב ${fs} Hz על ${initWave}(2π·${p}t)`, buildSvg(p, initWave), cfg.caption || "");
+      wireZoomButtons(container);
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="sp-interactive-bar">
+        <span><strong>השוו תדר מועמד:</strong></span>
+        ${candidates.map((cf, i) => `<button type="button" class="btn sm ${i === 0 ? "primary" : ""}" data-cf="${cf}">${cf} Hz</button>`).join("")}
+        <select id="${uid}-wv" style="padding:4px 8px;border-radius:6px;border:1px solid var(--border-strong);background:var(--paper);color:var(--text)">
+          <option value="cos" ${initWave === "cos" ? "selected" : ""}>Cosine (מועד א': 70 וגם 130 תואמים!)</option>
+          <option value="sin" ${initWave === "sin" ? "selected" : ""}>Sine (טוויסט מועד ב'!: 70 הופך סימן ולא תואם!)</option>
+        </select>
+      </div>
+      <div id="${uid}-box">${wrapFigure(`השוואת תדרים מועמדים על דגימות f_s = ${fs} Hz`, buildSvg(candidates[0], initWave), "נקודות ירוקות = דגימות האות. עיגול אדום ריק = סתירה בין התדר המועמד לבין הדגימות!")}</div>`;
+
+    let curF = candidates[0], curW = initWave;
+    const box = container.querySelector(`#${uid}-box`);
+    const sel = container.querySelector(`#${uid}-wv`);
+    const refresh = () => {
+      container.querySelectorAll("[data-cf]").forEach((b) => b.classList.toggle("primary", Number(b.dataset.cf) === curF));
+      box.innerHTML = wrapFigure(`השוואת ${curF} Hz (${curW}) מול ${p} Hz`, buildSvg(curF, curW), curW === "sin" && curF === fs - p ? "שימו לב למלכודת מועד ב'! עבור סינוס, f_s - p הופך סימן (−sin) ולכן אינו מתאים לאותן דגימות!" : "בדקו האם העקומה האדומה עוברת דרך כל הנקודות הירוקות.");
+      wireZoomButtons(box);
+    };
+    container.querySelectorAll("[data-cf]").forEach((b) => b.addEventListener("click", () => { curF = Number(b.dataset.cf); refresh(); }));
+    sel.addEventListener("change", () => { curW = sel.value; refresh(); });
+    wireZoomButtons(container);
+  }
+
   /* ---- Generic Dispatcher for Structured Solution Figures & Practice Question Figures ---- */
   function mountFigure(container, spec) {
     if (!container || !spec) return;
@@ -1285,6 +1604,10 @@ window.SP = window.SP || {};
     if (spec.type === "dft-comparisons") return renderDFTComparisonGallery(container, spec);
     if (spec.type === "anti-aliasing") return renderAntiAliasingPlot(container, spec);
     if (spec.type === "windowing-compare") return renderWindowComparisonPlot(container, spec);
+    if (spec.type === "fs-magnitude-stem") return renderFSMagnitudeStemWidget(container, spec);
+    if (spec.type === "rect-sinc-ft") return renderRectSincFTWidget(container, spec);
+    if (spec.type === "resolution-lobe") return renderResolutionLobeWidget(container, spec);
+    if (spec.type === "sampling-time-alias") return renderSamplingTimeAliasWidget(container, spec);
     if (spec.type === "dft-static") {
       container.innerHTML = wrapFigure(spec.title || "תרשים DFT", buildDFTSingleSvg(spec), spec.caption || "");
       wireZoomButtons(container);

@@ -63,7 +63,7 @@ def main():
         page.goto(file_url("START-HERE.html"), wait_until="load")
         page.wait_for_timeout(250)
         sh_txt = page.locator("body").inner_text()
-        check("035039" in page.title() and "49 שאלות" in sh_txt, "START-HERE.html loads offline with synced count (49 questions)")
+        check("035039" in page.title() and "59 שאלות" in sh_txt, "START-HERE.html loads offline with synced count (59 questions)")
         hrefs = page.eval_on_selector_all("a[href]", "els => els.map(e => e.getAttribute('href'))")
         missing_files = [h for h in hrefs if not h.startswith("#") and not (ROOT / h).exists()]
         check(len(missing_files) == 0, "All links in START-HERE.html resolve to real files on disk", str(missing_files))
@@ -168,20 +168,36 @@ def main():
         page.wait_for_timeout(120)
         check("k = 15" in page.locator("[data-sol-id='tut3-dft']").inner_text(), "DFT Tutorial reset restores L=100 (k=15)")
 
-        # 2g. Full Study Mode renders all 16 solutions + 50+ SVGs
+        # 2g. Full Study Mode renders all 26 solutions + 60+ SVGs + Moed A 2026 & Moed B Predictor checks!
+        page.click("button[data-pg='moed-a-2026']")
+        page.wait_for_timeout(200)
         page.click("button[data-pm='full']")
+        page.wait_for_timeout(350)
+        ma26_txt = page.locator("#er-body").inner_text()
+        check(page.locator("#er-body article.sol-card").count() == 5 and page.locator("#er-body svg.sp-svg").count() >= 6,
+              f"Moed A Dec 2026 group renders all 5 official graphical solutions ({page.locator('#er-body svg.sp-svg').count()} SVGs)")
+        check("SP_Class2" in ma26_txt and "T > 4" in ma26_txt and "40" in ma26_txt,
+              "Moed A Dec 2026 solutions cite exact lecture slides & official answers")
+
+        page.click("button[data-pg='moed-b-2026-pred']")
+        page.wait_for_timeout(350)
+        mb26_txt = page.locator("#er-body").inner_text()
+        check(page.locator("#er-body article.sol-card").count() == 5 and "Hanning" in mb26_txt and "70" in mb26_txt,
+              "Moed B 2026 Predictor renders all 5 parallel twist solutions (incl. Hanning 4/T & Sine sign-flip)")
+
+        page.click("button[data-pg='all']")
         page.wait_for_timeout(450)
-        check(page.locator("#er-body article.sol-card").count() == 16 and page.locator("#er-body svg.sp-svg").count() >= 50,
-              f"Full Study Mode renders all 16 solutions ({page.locator('#er-body svg.sp-svg').count()} SVGs)")
+        check(page.locator("#er-body article.sol-card").count() == 26 and page.locator("#er-body svg.sp-svg").count() >= 60,
+              f"Full Study Mode renders all 26 solutions ({page.locator('#er-body svg.sp-svg').count()} SVGs)")
 
         # 2h. Graph Atlas & Calculators
         page.click("#er-shelf button[data-topic='graph-atlas']")
         page.wait_for_timeout(400)
-        check(page.locator("#atlas-list .atlas-item").count() == 16, "Visual Graph Atlas renders all 16 diagram cards")
+        check(page.locator("#atlas-list .atlas-item").count() == 26, "Visual Graph Atlas renders all 26 diagram cards")
         page.fill("#atlas-filter", "קונבולוציה")
         page.wait_for_timeout(120)
         vis_atlas = page.locator("#atlas-list .atlas-item:visible").count()
-        check(1 <= vis_atlas < 16, f"Graph Atlas live filter narrows cleanly (visible={vis_atlas})")
+        check(1 <= vis_atlas < 26, f"Graph Atlas live filter narrows cleanly (visible={vis_atlas})")
 
         page.click(".topic-tile[data-topic='calculators']")
         page.wait_for_timeout(300)
@@ -219,7 +235,11 @@ def main():
         page.goto(file_url("index.html"), wait_until="load")
         page.wait_for_timeout(450)
         home_txt = page.locator("#app").inner_text()
-        check("v1.0" in home_txt and "49 שאלות" in home_txt, "index.html displays v1.0 Offline Package card & synced 49-question count")
+        check("v2.0" in home_txt and "59 שאלות" in home_txt, "index.html displays v2.0 Moed A/B Offline card & synced 59-question count")
+        page.evaluate("window.location.hash = '#exam/run/moed-b-2026-sim-1'")
+        page.wait_for_timeout(400)
+        check(page.locator("#ex-questions .q-card").count() == 5 and page.locator("#ex-questions svg.sp-svg").count() >= 5,
+              "30-Min Moed B 2026 Predicted Visual Quiz #1 loads offline with all 5 SVG questions")
         page.evaluate("window.location.hash = '#exam/mock/unseen-mock-1'")
         page.wait_for_timeout(400)
         mock_txt = page.locator("#app").inner_text()
@@ -235,14 +255,15 @@ def main():
         check(len(console_errors) == 0, "ZERO browser console errors", str(console_errors))
         check(len(page_errors) == 0, "ZERO uncaught JS page errors", str(page_errors))
 
-        # 5. Verify all 6 compiled PDFs exist
+        # 5. Verify all 7 compiled PDFs exist
         pdfs = [
             "pdfs/00_emergency_sheet.pdf", "pdfs/01_definitions_and_formulas.pdf",
             "pdfs/02_working_flows.pdf", "pdfs/03_case_studies.pdf",
             "pdfs/04_solved_bank.pdf", "pdfs/05_master_exam_book.pdf",
+            "pdfs/06_moed_a_2026_and_moed_b_prep.pdf",
         ]
         missing_pdfs = [x for x in pdfs if not (ROOT / x).exists() or (ROOT / x).stat().st_size < 10000]
-        check(len(missing_pdfs) == 0, "All 6 compiled PDFs exist in platform/pdfs/ and are >10 KB", str(missing_pdfs))
+        check(len(missing_pdfs) == 0, "All 7 compiled PDFs exist in platform/pdfs/ and are >10 KB", str(missing_pdfs))
 
         browser.close()
 

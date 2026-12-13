@@ -276,8 +276,22 @@ window.SP = window.SP || {};
     }
   ];
 
-  /* ---- Guided Revision Timed Drills (Explicitly labeled as Practice-Bank Revision Drills, separate from SP.mockExams!) ---- */
+  /* ---- Guided Revision Timed Drills & Realistic 30-Min Moed B 2026 Visual Quizzes ---- */
   SP.exams = [
+    {
+      id: "moed-b-2026-sim-1",
+      title: "סימולציית מועד ב' 2026 — נוסח א' (5 שאלות גרפיות · 30 דק')",
+      desc: "במתכונת המדויקת של מועד א' דצמבר 2026 (5 שאלות אמריקאיות עם גרפים, 30 דקות, ללא מחשבון) — עם שינויי הפרמטרים הצפויים במועד ב'!",
+      minutes: 30,
+      questionIds: ["moedb26-01", "moedb26-03", "moedb26-05", "moedb26-07", "moedb26-09"]
+    },
+    {
+      id: "moed-b-2026-sim-2",
+      title: "סימולציית מועד ב' 2026 — נוסח ב' (5 טוויסטים מתקדמים · 30 דק')",
+      desc: "הטוויסטים הכי מכשילים מתוך שקפי ההרצאות: פרסוול על |c_k|, הזזת מלבן בזמן, חלון Hanning (4/T), הכפלת f_s ב-T קבוע, ומלכודת הסינוס בדגימה!",
+      minutes: 30,
+      questionIds: ["moedb26-02", "moedb26-04", "moedb26-06", "moedb26-08", "moedb26-10"]
+    },
     {
       id: "moed-a-sim",
       title: "תרגול חזרה מונחה: סעיפי מועד א' + DFT (מבנק התרגול)",
