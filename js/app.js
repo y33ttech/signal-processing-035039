@@ -29,11 +29,12 @@ window.SP = window.SP || {};
         <span>עיבוד אותות 035039<span class="brand-sub">למידה לבוחן + חדר חומר פתוח (עד DFT)</span></span>
       </a>
       <nav class="topnav">
+        <a href="#moed-b" class="nav-pill ${isActive("moed-b")}" style="${isActive("moed-b") ? "" : "border:1.5px solid var(--sigA);color:var(--sigA)"}">מועד א׳/ב׳ 2027</a>
         <a href="#home" class="nav-pill ${route === "home" ? "active" : ""}">ראשי</a>
         <a href="#practice" class="nav-pill ${isActive("practice")}">תרגול (${SP.questions.length})</a>
         <a href="#labs" class="nav-pill ${isActive("labs")}">מעבדות</a>
-        <a href="#exam" class="nav-pill ${route === "exam" || route.startsWith("exam/") ? "active" : ""}">סימולציית בוחן</a>
-        <a href="#exam-room" class="nav-pill exam-room-btn ${isActive("exam-room")}">${SP.icon.shield(15)} מצב בוחן (חומר פתוח)</a>
+        <a href="#exam" class="nav-pill ${route === "exam" || route.startsWith("exam/") ? "active" : ""}">סימולציות</a>
+        <a href="#exam-room" class="nav-pill exam-room-btn ${isActive("exam-room")}">${SP.icon.shield(15)} חדר בוחן</a>
       </nav>
       <div class="top-actions">
         <span class="offline-pill" title="פועל מקומית ללא אינטרנט">אופליין · מצב טיסה</span>
@@ -51,89 +52,114 @@ window.SP = window.SP || {};
     const totalL = SP.lessons.length;
     const pct = SP.mastery.overallPct();
     const nextL = SP.mastery.nextRecommendedLesson();
-    const weak = SP.mastery.weakestSkill();
 
     root.innerHTML = `
-      <section class="hero">
-        <div>
-          <span class="tag blue" style="margin-bottom:8px">הטכניון · 035039 · עד כולל DFT</span>
-          <h1>מעבדת <span class="highlight-mark">עיבוד אותות</span> לבוחן אמצע</h1>
-          <p style="color:var(--text-dim);margin-bottom:14px">
-            פלטפורמת למידה אינטראקטיבית לפני הבוחן (שיעורים מודרכים, 4 סימולציות, תרגול עם לכידת מלכודות וסימולציות על זמן) — פלוס <strong>חדר בוחן ייעודי אופליין</strong> למצב טיסה!
-          </p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <a href="#lesson/${nextL.id}" class="btn primary">${SP.icon.play(15)} המשך שיעור: ${nextL.title}</a>
-            <a href="#exam-room" class="btn marker">${SP.icon.shield(15)} כניסה למצב בוחן (חומר פתוח)</a>
-            <a href="#exam" class="btn">${SP.icon.clock(15)} סימולציית מועד א'/ב'</a>
+      <!-- Clean Primary Focus: Moed A / Moed B 2027 Direct Access -->
+      <section class="mb-home-spotlight">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <span class="tag ok">גרסה v2.1 · ממוקד למועד ב׳ 2027</span>
+            <span class="tag blue">הטכניון · 035039 · עד כולל DFT</span>
           </div>
+          <span class="tag arch">100% אופליין · מצב טיסה</span>
         </div>
-        <div class="hero-stats">
-          <div class="stat-tile">
-            <div class="stat-num">${doneL} / ${totalL}</div>
-            <div class="stat-lbl">שיעורים מודרכים הושלמו</div>
-            <div class="progress-bar"><span style="width:${Math.round((doneL / totalL) * 100)}%"></span></div>
-          </div>
-          <div class="stat-tile">
-            <div class="stat-num">${pct}%</div>
-            <div class="stat-lbl">שליטה בתרגול (${SP.questions.length} שאלות)</div>
-            <div class="progress-bar"><span style="width:${pct}%"></span></div>
-          </div>
-          <div class="stat-tile" style="grid-column:1 / -1">
-            <div style="font-weight:800;font-size:0.9rem;margin-bottom:3px">${weak ? `מומלץ לחזק: ${weak.name} (${weak.pct}%)` : "מוכנים לצאת לדרך!"}</div>
-            <div style="font-size:0.84rem;color:var(--text-dim)">${weak ? `<a href="#practice/${weak.module}">לתרגול ממוקד בנושא ←</a>` : "התחילו משיעור מודרך או קפצו ישר לסימולציית בוחן מועד א'."}</div>
-          </div>
+        <h1 style="margin:6px 0 6px;font-size:1.65rem">הכנה נקייה ל<span class="highlight-mark">מועד ב׳ 2027</span> — מבוסס על 5 שאלות מועד א׳</h1>
+        <p style="color:var(--text-dim);margin:0 0 12px;font-size:0.96rem">
+          גישה ישירה לכל אחת מ-<strong>5 השאלות המדויקות של מועד א׳ 2027</strong> (עם פתרון מלא והפניות לשקפי ההרצאות) + <strong>25 וריאציות אינטראקטיביות</strong> (5 גרסאות לכל שאלה) + <strong>5 סימולציות 30 דק׳</strong> ומחולל אקראי.
+        </p>
+
+        <div class="mb-home-qgrid">
+          <a href="#moed-b/q1" class="mb-home-qtile">
+            <span class="qnum">שאלה 1 · טור פורייה</span>
+            <strong>ספקטרום |cₖ| ופאזה</strong>
+            <small>מקור + 5 וריאציות (DC, T≠1, פרסוול)</small>
+          </a>
+          <a href="#moed-b/q2" class="mb-home-qtile">
+            <span class="qnum">שאלה 2 · התמרת פורייה</span>
+            <strong>מלבן ממורכז ו-sinc</strong>
+            <small>מקור + 5 וריאציות (דואליות, הזזה)</small>
+          </a>
+          <a href="#moed-b/q3" class="mb-home-qtile">
+            <span class="qnum">שאלה 3 · חלונות</span>
+            <strong>הפרדת תדרים ורזולוציה</strong>
+            <small>מקור + 5 וריאציות (2/T, Hanning 4/T)</small>
+          </a>
+          <a href="#moed-b/q4" class="mb-home-qtile">
+            <span class="qnum">שאלה 4 · DFT</span>
+            <strong>בינים, ריפוד ו-2T מול 2fₛ</strong>
+            <small>מקור + 5 וריאציות (ריפוד, זליגה)</small>
+          </a>
+          <a href="#moed-b/q5" class="mb-home-qtile">
+            <span class="qnum">שאלה 5 · דגימה</span>
+            <strong>קיפול (Aliasing) בזמן</strong>
+            <small>מקור + 5 וריאציות (מלכודת סינוס!)</small>
+          </a>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <a href="#moed-b/q1" class="btn primary">${SP.icon.play(15)} פתח מרכז מועד א׳/ב׳ 2027</a>
+          <a href="#moed-b/sims" class="btn marker">${SP.icon.clock(15)} 5 סימולציות 30 דק׳ + בוחן אקראי</a>
+          <a href="moed-b.html" class="btn">עמוד נקי נפרד (moed-b.html)</a>
+          <a href="exam.html" class="btn">${SP.icon.shield(15)} חדר הבוחן (חומר פתוח)</a>
+          <a href="pdfs/06_moed_a_2026_and_moed_b_prep.pdf" target="_blank" class="btn sm">${SP.icon.pdf(14)} PDF מועד א׳+ב׳</a>
         </div>
       </section>
 
-      <!-- Prominent Offline Exam Package v2.0 (Moed A 2026 + Moed B Prep!) Card -->
-      <section class="offline-dl-card">
-        <div style="max-width:620px">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
-            <span class="tag ok">גרסה v2.0 — כולל מועד א' דצמ' 2026 + הכנה למועד ב'!</span>
-            <span class="tag arch">100% אופליין · מצב טיסה</span>
-          </div>
-          <h2 style="margin:0 0 4px;font-size:1.15rem">ערכת הבוחן האופליין — פתרון מועד א' 2026 + תחזית וסימולציות מועד ב'</h2>
-          <p style="margin:0;font-size:0.9rem;color:var(--text-dim)">
-            ${(SP.graphicalSolutions || []).length} פתרונות גרפיים (כולל 5 שאלות מועד א' 2026 עם הפניות שקפים + 5 מקבילות למועד ב'), ${SP.questions.length} שאלות תרגול, 2 סימולציות מועד ב' (30 דק'), 8 מחשבונים ו-7 חוברות PDF.
-          </p>
+      <!-- Clean Secondary Row: Quick Exam Tools & Progress -->
+      <div class="grid-3" style="margin-bottom:18px">
+        <div class="card">
+          <div class="stat-lbl">התקדמות בתרגול</div>
+          <div class="stat-num" style="margin:2px 0">${pct}% <span style="font-size:0.85rem;font-weight:600;color:var(--text-dim)">(${SP.questions.length} שאלות)</span></div>
+          <div class="progress-bar"><span style="width:${pct}%"></span></div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <a href="exam.html#past-exams" class="btn marker sm">${SP.icon.shield(14)} מועד א' 2026 + מועד ב'</a>
-          <a href="#exam/run/moed-b-2026-sim-1" class="btn primary sm">${SP.icon.clock(14)} סימולציית מועד ב' (30 דק')</a>
-          <a href="pdfs/06_moed_a_2026_and_moed_b_prep.pdf" target="_blank" class="btn sm">${SP.icon.pdf(14)} PDF מועד א'+ב'</a>
+        <div class="card">
+          <div class="stat-lbl">חדר הבוחן (בזמן הבוחן · מצב טיסה)</div>
+          <div style="font-weight:800;margin:4px 0 8px">חיפוש Ctrl+K · 8 מחשבונים · 26 פתרונות גרפיים</div>
+          <a href="#exam-room" class="btn sm">פתח חדר בוחן ←</a>
         </div>
-      </section>
-
-      <h2 style="margin-bottom:12px">5 מודולי הקורס (הרצאות 1–6 ותרגולים 1–3)</h2>
-      <div class="grid-auto" style="margin-bottom:24px">
-        ${SP.modules.map((m) => {
-          const mLessons = SP.lessons.filter((l) => l.module === m.id);
-          const mDone = mLessons.filter((l) => SP.mastery.isLessonDone(l.id)).length;
-          const mQs = SP.questions.filter((q) => q.module === m.id).length;
-          return `
-            <div class="card mod-card">
-              <div>
-                <div class="card-header">
-                  <span class="mod-num">${m.num}</span>
-                  <div style="display:flex;gap:5px"><span class="tag arch">${m.arch}</span><span class="tag">${m.source}</span></div>
-                </div>
-                <h3>${m.title}</h3>
-                <p style="font-size:0.92rem;color:var(--text-dim)">${m.intro}</p>
-              </div>
-              <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-                <span style="font-size:0.82rem;color:var(--text-dim)">${mDone}/${mLessons.length} שיעורים · ${mQs} שאלות</span>
-                <a href="#module/${m.id}" class="btn primary sm">פתח מודול</a>
-              </div>
-            </div>`;
-        }).join("")}
+        <div class="card">
+          <div class="stat-lbl">למידה עמוקה לפי הרצאות</div>
+          <div style="font-weight:800;margin:4px 0 8px">${doneL}/${totalL} שיעורים · 4 מעבדות סימולציה</div>
+          <a href="#lesson/${nextL.id}" class="btn sm">המשך שיעור ←</a>
+        </div>
       </div>
 
-      <div class="card soft">
-        <div class="card-header">
-          <h3 style="margin:0">מפת שליטה לפי מיומנויות הבוחן</h3>
-          <button type="button" class="btn sm" id="reset-prog">איפוס התקדמות</button>
+      <!-- Tucked Away Neatly: Full Course Modules & Skill Map (Zero Clutter on Load) -->
+      <details class="sp-acc" style="margin-bottom:12px">
+        <summary>
+          <span>חומר הקורס המלא — 5 מודולים, 10 שיעורים מודרכים ומעבדות (הרצאות 1–6)</span>
+          <span class="tag">${SP.modules.length} מודולים</span>
+        </summary>
+        <div class="grid-auto" style="margin-top:12px">
+          ${SP.modules.map((m) => {
+            const mLessons = SP.lessons.filter((l) => l.module === m.id);
+            const mDone = mLessons.filter((l) => SP.mastery.isLessonDone(l.id)).length;
+            const mQs = SP.questions.filter((q) => q.module === m.id).length;
+            return `
+              <div class="card mod-card">
+                <div>
+                  <div class="card-header">
+                    <span class="mod-num">${m.num}</span>
+                    <div style="display:flex;gap:5px"><span class="tag arch">${m.arch}</span><span class="tag">${m.source}</span></div>
+                  </div>
+                  <h3>${m.title}</h3>
+                  <p style="font-size:0.9rem;color:var(--text-dim)">${m.intro}</p>
+                </div>
+                <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                  <span style="font-size:0.82rem;color:var(--text-dim)">${mDone}/${mLessons.length} שיעורים · ${mQs} שאלות</span>
+                  <a href="#module/${m.id}" class="btn primary sm">פתח מודול</a>
+                </div>
+              </div>`;
+          }).join("")}
         </div>
-        <div class="grid-2">
+      </details>
+
+      <details class="sp-acc">
+        <summary>
+          <span>מפת שליטה לפי מיומנויות הבוחן ואיפוס התקדמות</span>
+          <span class="tag blue">${pct}% שליטה כללית</span>
+        </summary>
+        <div class="grid-2" style="margin-top:10px">
           ${SP.skills.map((s) => {
             const p = SP.mastery.skillPct(s.id);
             return `<div>
@@ -144,7 +170,10 @@ window.SP = window.SP || {};
             </div>`;
           }).join("")}
         </div>
-      </div>`;
+        <div style="margin-top:12px">
+          <button type="button" class="btn sm" id="reset-prog">איפוס התקדמות שמורה</button>
+        </div>
+      </details>`;
 
     root.querySelector("#reset-prog").addEventListener("click", () => {
       if (confirm("לאפס את כל ההתקדמות והציונים השמורים?")) { SP.mastery.resetAll(); renderHome(root); }
@@ -298,7 +327,8 @@ window.SP = window.SP || {};
     app.className = head === "exam-room" || head === "lesson" ? "container wide" : "container";
     renderTopbar(raw);
 
-    if (head === "module" && parts[1]) renderModule(app, parts[1]);
+    if (head === "moed-b") SP.renderMoedBHub(app, parts[1]);
+    else if (head === "module" && parts[1]) renderModule(app, parts[1]);
     else if (head === "lesson" && parts[1]) {
       const l = SP.lessons.find((x) => x.id === parts[1]) || SP.lessons[0];
       const handle = SP.renderLessonView(app, l);

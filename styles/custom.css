@@ -581,14 +581,91 @@ details.sp-acc[open] summary { margin-bottom: 10px; padding-bottom: 8px; border-
   justify-content: space-between; gap: 14px; flex-wrap: wrap;
 }
 
+/* ---------- Clean Moed A / Moed B 2027 Hub ---------- */
+.mb-hub-hero {
+  background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius);
+  padding: 18px 22px; margin-bottom: 16px; box-shadow: var(--shadow);
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.mb-tab-strip {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin-bottom: 18px;
+}
+.mb-tab-btn {
+  display: flex; align-items: center; gap: 9px; text-align: right;
+  padding: 10px 12px; border-radius: 12px; cursor: pointer; font-family: inherit;
+  border: 1.5px solid var(--border); background: var(--card); color: var(--text);
+  transition: 0.14s; box-shadow: var(--shadow);
+}
+.mb-tab-btn:hover { border-color: var(--sigA); background: var(--blue-bg); transform: translateY(-1px); }
+.mb-tab-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.mb-tab-num {
+  width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+  background: var(--card-2); color: var(--heading); font-weight: 800; font-size: 0.92rem;
+  display: grid; place-items: center;
+}
+.mb-tab-btn.active .mb-tab-num { background: var(--marker); color: #1c2230; }
+.mb-tab-text { display: flex; flex-direction: column; min-width: 0; }
+.mb-tab-text strong { font-size: 0.88rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mb-tab-text small { font-size: 0.74rem; color: var(--text-dim); margin-top: 2px; }
+.mb-tab-btn.active .mb-tab-text small { color: rgba(255, 255, 255, 0.78); }
+.mb-tab-sims { border-color: var(--sigA); }
+
+.mb-bucket-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px; border-radius: 10px; background: var(--paper); border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+.mb-official-card {
+  background: var(--card); border: 1.5px solid var(--border); border-top: 4px solid var(--sigA);
+  border-radius: var(--radius); padding: 18px 20px; margin-bottom: 22px; box-shadow: var(--shadow);
+}
+.mb-official-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.mb-official-q { font-size: 1rem; line-height: 1.65; margin-bottom: 10px; }
+.mb-official-fig { margin: 10px 0; }
+.mb-var-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  margin: 22px 0 12px;
+}
+.mb-var-wrap { position: relative; margin-bottom: 16px; }
+.mb-var-ribbon {
+  display: inline-block; font-size: 0.82rem; font-weight: 800;
+  color: var(--sigA); background: var(--blue-bg); border: 1px solid var(--sigA);
+  border-bottom: 0; border-radius: 8px 8px 0 0; padding: 4px 12px;
+}
+.mb-var-wrap .q-card { border-top-right-radius: 0; margin-bottom: 0; }
+
+.mb-home-spotlight {
+  background: var(--card); border: 2px solid var(--sigA); border-radius: 16px;
+  padding: 22px 24px; margin-bottom: 20px; box-shadow: var(--shadow);
+}
+.mb-home-qgrid {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 16px 0;
+}
+.mb-home-qtile {
+  display: flex; flex-direction: column; gap: 4px; text-decoration: none;
+  padding: 13px 14px; border-radius: 12px; border: 1.5px solid var(--border);
+  background: var(--paper); color: var(--text); transition: 0.14s;
+}
+.mb-home-qtile:hover { border-color: var(--sigA); background: var(--blue-bg); transform: translateY(-2px); text-decoration: none; }
+.mb-home-qtile .qnum { font-size: 0.78rem; font-weight: 800; color: var(--sigA); }
+.mb-home-qtile strong { font-size: 0.96rem; color: var(--heading); }
+.mb-home-qtile small { font-size: 0.78rem; color: var(--text-dim); }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
   .hero, .lesson-shell, .exam-room-layout { grid-template-columns: 1fr; }
+  .mb-tab-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mb-home-qgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sim-stage, .exam-sidebar { position: static; }
   .grid-2, .grid-3, .sp-fig-grid, .sp-fig-grid-3 { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   .topbar { height: auto; padding: 10px 12px; flex-wrap: wrap; }
+  .mb-tab-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mb-home-qgrid { grid-template-columns: 1fr; }
   .offline-pill { display: none; }
 }
 

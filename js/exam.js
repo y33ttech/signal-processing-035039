@@ -191,9 +191,12 @@ window.SP = window.SP || {};
   };
 
   /* ---- Quick Auto-Graded Drill Runner (Wall-Clock Accurate Timer) ---- */
-  SP.renderExamRun = function renderExamRun(root, examId) {
+  SP.renderExamRun = function renderExamRun(root, examIdOrObj, opts) {
     SP.stopExamTimer();
-    const ex = SP.exams.find((e) => e.id === examId);
+    const options = opts || {};
+    const ex = typeof examIdOrObj === "string"
+      ? SP.exams.find((e) => e.id === examIdOrObj)
+      : examIdOrObj;
     if (!ex) return SP.renderExamHub(root);
     const qs = ex.questionIds.map((id) => SP.questions.find((q) => q.id === id)).filter(Boolean);
     const answers = {};
@@ -203,15 +206,24 @@ window.SP = window.SP || {};
       <div class="card" style="position:sticky;top:calc(var(--topbar-h) + 8px);z-index:20;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
         <div>
           <h2 style="margin:0;font-size:1.15rem">${ex.title}</h2>
-          <span style="font-size:0.86rem;color:var(--text-dim)">${qs.length} שאלות — אפשר להיעזר בחדר הבוחן בחלון נפרד</span>
+          <span style="font-size:0.86rem;color:var(--text-dim)">${qs.length} שאלות · ${ex.minutes} דקות — בדיוק כמו בבוחן האמיתי</span>
         </div>
         <div style="display:flex;align-items:center;gap:10px">
           <span class="tag arch" id="ex-timer" style="font-size:1rem;padding:6px 12px"></span>
           <button type="button" class="btn primary" id="ex-submit">הגשה ובדיקה</button>
-          <a href="#exam" class="btn sm">ביטול</a>
+          ${options.onCancel
+            ? `<button type="button" class="btn sm" id="ex-cancel">חזרה</button>`
+            : `<a href="#exam" class="btn sm">ביטול</a>`}
         </div>
       </div>
       <div id="ex-questions"></div>`;
+
+    if (options.onCancel) {
+      root.querySelector("#ex-cancel").addEventListener("click", () => {
+        SP.stopExamTimer();
+        options.onCancel();
+      });
+    }
 
     const timerEl = root.querySelector("#ex-timer");
     function tick() {
@@ -286,8 +298,10 @@ window.SP = window.SP || {};
     function submitExam() {
       SP.stopExamTimer();
       const report = SP.examCore.gradeExam(ex, answers);
-      SP.mastery.saveExamRun({ title: ex.title, pct: report.pct, earned: report.earned, max: report.max, ts: report.ts });
-      report.details.forEach((d) => SP.mastery.recordAnswer(d.q, d.ok, false, false));
+      if (SP.mastery) {
+        SP.mastery.saveExamRun({ title: ex.title, pct: report.pct, earned: report.earned, max: report.max, ts: report.ts });
+        report.details.forEach((d) => SP.mastery.recordAnswer(d.q, d.ok, false, false));
+      }
 
       root.innerHTML = `
         <div class="card" style="margin-bottom:16px">
@@ -296,23 +310,36 @@ window.SP = window.SP || {};
             <span class="tag ${report.pct >= 80 ? "ok" : report.pct >= 60 ? "gold" : "bad"}" style="font-size:1.25rem;padding:8px 16px">${report.pct}% (${report.earned}/${report.max})</span>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-            <a href="#exam/run/${ex.id}" class="btn primary sm">נסה שוב</a>
-            <a href="#exam" class="btn sm">חזרה לכל הבחנים</a>
-            <a href="#exam-room" class="btn marker sm">פתח חדר בוחן (חומר פתוח)</a>
+            ${options.onRetry
+              ? `<button type="button" class="btn primary sm" id="ex-retry">${options.retryLabel || "בוחן חדש / נסה שוב"}</button>`
+              : `<a href="#exam/run/${ex.id}" class="btn primary sm">נסה שוב</a>`}
+            ${options.onCancel
+              ? `<button type="button" class="btn sm" id="ex-back">${options.backLabel || "חזרה לסימולציות"}</button>`
+              : `<a href="#exam" class="btn sm">חזרה לכל הבחנים</a>`}
+            <a href="exam.html" target="_blank" class="btn marker sm">חדר בוחן (חומר פתוח)</a>
           </div>
         </div>
         ${report.details.map((d, idx) => `
           <div class="card q-card">
             <div class="card-header">
               <strong>שאלה ${idx + 1} (${d.q.id})</strong>
-              <span class="tag ${d.ok ? "ok" : "bad"}">${d.ok ? "נכון" : `ציון חלקי: ${d.earned}/${d.max}`}</span>
+              <span class="tag ${d.ok ? "ok" : "bad"}">${d.ok ? "נכון ✓" : `שגוי (${d.earned}/${d.max})`}</span>
             </div>
             <div>${d.q.prompt}</div>
+            ${d.q.figure ? `<div class="q-fig-res" data-idx="${idx}" style="margin:8px 0"></div>` : ""}
             <div class="sp-box ${d.ok ? "check" : "example"}">
               <div class="sp-box-title">פתרון מלא</div>
               <ol>${d.q.solutionSteps.map((s) => `<li>${s}</li>`).join("")}</ol>
             </div>
           </div>`).join("")}`;
+      if (SP.plot) {
+        root.querySelectorAll(".q-fig-res").forEach((el) => {
+          const d = report.details[parseInt(el.dataset.idx, 10)];
+          if (d && d.q && d.q.figure) SP.plot.mountFigure(el, d.q.figure);
+        });
+      }
+      if (options.onRetry) root.querySelector("#ex-retry").addEventListener("click", options.onRetry);
+      if (options.onCancel) root.querySelector("#ex-back").addEventListener("click", options.onCancel);
       SP.renderMath(root);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }

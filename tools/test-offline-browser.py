@@ -63,10 +63,28 @@ def main():
         page.goto(file_url("START-HERE.html"), wait_until="load")
         page.wait_for_timeout(250)
         sh_txt = page.locator("body").inner_text()
-        check("035039" in page.title() and "59 שאלות" in sh_txt, "START-HERE.html loads offline with synced count (59 questions)")
+        check("035039" in page.title() and "74 שאלות" in sh_txt and "moed-b.html" in sh_txt, "START-HERE.html loads offline with synced count (74 questions) & moed-b.html card")
         hrefs = page.eval_on_selector_all("a[href]", "els => els.map(e => e.getAttribute('href'))")
         missing_files = [h for h in hrefs if not h.startswith("#") and not (ROOT / h).exists()]
         check(len(missing_files) == 0, "All links in START-HERE.html resolve to real files on disk", str(missing_files))
+
+        # 1b. Standalone Clean Moed A / Moed B 2027 Hub (moed-b.html)
+        page.goto(file_url("moed-b.html"), wait_until="load")
+        page.wait_for_timeout(400)
+        check(page.locator("#mb-tabs .mb-tab-btn").count() == 6, "moed-b.html renders 6 clean tabs (Q1..Q5 + Simulations)")
+        for qtab in ("q1", "q2", "q3", "q4", "q5"):
+            page.click(f"#mb-tabs button[data-tab='{qtab}']")
+            page.wait_for_timeout(220)
+            var_cnt = page.locator("#mb-var-list .mb-var-wrap").count()
+            svg_cnt = page.locator("#mb-stage svg.sp-svg").count()
+            check(var_cnt == 5 and svg_cnt >= 5, f"moed-b.html tab {qtab.upper()} shows official Moed A 2027 card + 5 variations ({svg_cnt} SVGs)")
+        page.click("#mb-tabs button[data-tab='sims']")
+        page.wait_for_timeout(220)
+        check(page.locator(".mb-start-sim").count() == 5, "moed-b.html Simulations tab lists all 5 non-overlapping 30-min quizzes")
+        page.click("#mb-run-rand")
+        page.wait_for_timeout(350)
+        check(page.locator("#ex-questions .q-card").count() == 5 and page.locator("#ex-questions svg.sp-svg").count() >= 5,
+              "moed-b.html Random 5-Question 30-Min Quiz Generator launches 5 visual questions cleanly")
 
         # 2. exam.html (Standalone Exam Room)
         page.goto(file_url("exam.html"), wait_until="load")
@@ -231,11 +249,15 @@ def main():
               f"Graph regression #11: Mobile viewport (390px) scales SVG cleanly (width={svg_box['width']:.1f}px)")
         page.set_viewport_size({"width": 1366, "height": 900})
 
-        # 3. Main Platform index.html + Offline Package Card + Mock Exam
+        # 3. Main Platform index.html + Clean Moed B Spotlight + Mock Exam
         page.goto(file_url("index.html"), wait_until="load")
         page.wait_for_timeout(450)
         home_txt = page.locator("#app").inner_text()
-        check("v2.0" in home_txt and "59 שאלות" in home_txt, "index.html displays v2.0 Moed A/B Offline card & synced 59-question count")
+        check("v2.1" in home_txt and "74 שאלות" in home_txt and page.locator(".mb-home-qtile").count() == 5,
+              "index.html displays clean v2.1 Moed B 2027 spotlight (5 Q tiles) & synced 74-question count")
+        page.evaluate("window.location.hash = '#moed-b/q3'")
+        page.wait_for_timeout(350)
+        check(page.locator("#mb-var-list .mb-var-wrap").count() == 5, "index.html#moed-b/q3 routes directly to Q3 with 5 variations")
         page.evaluate("window.location.hash = '#exam/run/moed-b-2026-sim-1'")
         page.wait_for_timeout(400)
         check(page.locator("#ex-questions .q-card").count() == 5 and page.locator("#ex-questions svg.sp-svg").count() >= 5,

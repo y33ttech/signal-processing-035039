@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>מרכז מועד א׳ / ב׳ 2027 | עיבוד אותות 035039 (אופליין)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231c2230'/%3E%3Cpath d='M4 16 C8 6, 12 6, 16 16 C20 26, 24 26, 28 16' fill='none' stroke='%23ffd84d' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="styles/custom.css">
+</head>
+<body class="js-ready">
+  <header class="topbar">
+    <a href="moed-b.html" class="brand">
+      <span class="brand-badge">SP</span>
+      <span>מועד א׳ / ב׳ 2027 | 035039<span class="brand-sub">5 השאלות המדויקות + 25 וריאציות + 5 סימולציות (אופליין)</span></span>
+    </a>
+    <div class="top-actions">
+      <a href="exam.html" class="btn marker sm">חדר בוחן (חומר פתוח)</a>
+      <a href="index.html" class="btn sm">האתר המלא</a>
+      <button type="button" class="icon-btn" id="mb-theme" title="החלף ערכת צבעים">◐</button>
+    </div>
+  </header>
+
+  <main id="moed-b-app" class="container" style="max-width:1040px"></main>
+
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/auto-render.min.js"></script>
+  <script src="data/curriculum.js"></script>
+  <script src="data/solution-graphs.js"></script>
+  <script src="data/questions.js"></script>
+  <script src="data/exam.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/math-core.js"></script>
+  <script src="js/plot-engine.js"></script>
+  <script src="js/mastery.js"></script>
+  <script src="js/quiz-engine.js"></script>
+  <script src="js/exam-core.js"></script>
+  <script src="js/exam.js"></script>
+  <script src="js/moed-b-hub.js"></script>
+  <script>
+    (function () {
+      const KEY = "sp035039_theme";
+      try { document.documentElement.setAttribute("data-theme", localStorage.getItem(KEY) || "light"); } catch (e) {}
+      document.getElementById("mb-theme").addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem(KEY, next); } catch (e) {}
+      });
+      const initial = (location.hash || "").replace(/^#/, "") || "q1";
+      SP.renderMoedBHub(document.getElementById("moed-b-app"), initial);
+    })();
+  </script>
+</body>
+</html>

@@ -1065,6 +1065,347 @@ window.SP = window.SP || {};
       solutionSteps: [
         R`סינוס הוא פונקציה אי-זוגית: $\sin(2\pi\cdot 70\frac{n}{100}) = -\sin(2\pi\cdot 30\frac{n}{100})$ (סימן הפוך בכל דגימה!). רק $100m + 30 = 30, 130, 230\dots$ מפיקים את אותן דגימות בדיוק!`
       ]
+    },
+    /* ===================== 15 ADDITIONAL MOED B 2027 VARIATIONS (5 PER ARCHETYPE Q1–Q5!) ===================== */
+    // --- Extra Q1 (Fourier Series |c_k|) Variations ---
+    {
+      id: "moedb26-11", module: "fs", skill: "fs-sym", arch: "T2", difficulty: 2, type: "mcq",
+      prompt: R`<strong>וריאציית מועד ב' ל-ש' 1 (מחזור קצר T=0.5s):</strong> הגרף הוא $|c_k|$ של אות שמחזורו <strong>$T = 0.5\,\mathrm{s}$</strong>. יש קווים רק ב-$k=\pm 2$, וגובה כל אחד מהם $2$. איזו טענה נכונה?`,
+      figure: { type: "fs-magnitude-stem", T: 0.5, kmax: 4, stems: [{ k: -2, mag: 2 }, { k: 2, mag: 2 }], title: "|c_k| עבור T = 0.5 s (k = ±2, גובה 2)", interactive: false },
+      options: [
+        R`התדר הוא $2\,\mathrm{Hz}$ והאמפליטודה $2$`,
+        R`מרווח הקווים הוא $f_0 = 2\,\mathrm{Hz}$, תדר האות הוא $4\,\mathrm{Hz}$, האמפליטודה היא $4$, והפאזה לא ידועה (גם $4\sin(8\pi t)$ מתאים)`,
+        R`האות הוא בהכרח $4\cos(4\pi t)$`,
+        R`תדר האות הוא $1\,\mathrm{Hz}$ כי $2 \times 0.5 = 1$`
+      ],
+      correctIndex: 1,
+      optionNotes: [
+        R`מרווח הקווים הוא $f_0 = 1/0.5 = 2\,\mathrm{Hz} \implies f = 2\cdot 2 = 4\,\mathrm{Hz}$, והאמפליטודה $A = 2\cdot 2 = 4$!`,
+        "",
+        R`גם התדר שגוי ($4\pi t$ זה $2\,\mathrm{Hz}$, צריך $8\pi t$) וגם הפאזה לא ידועה!`,
+        R`תמיד מחלקים ב-$T$ ($f = k/T = 2/0.5 = 4\,\mathrm{Hz}$), לא מכפילים!`
+      ],
+      hint: R`חשבו $f_0 = 1/T = 1/0.5 = 2\,\mathrm{Hz}$, ואז $f = k f_0$ ו-$A = 2|c_{\pm k}|$.`,
+      solutionSteps: [
+        R`$f_0 = 1/0.5 = 2\,\mathrm{Hz} \implies f = 2\cdot 2 = 4\,\mathrm{Hz}$ ($\omega=8\pi$).`,
+        R`גובה כל קו $2 = A/2 \implies A = 4$. $|c_k|$ אינו שומר פאזה, לכן גם $4\sin(8\pi t)$ נותן גרף זהה.`
+      ]
+    },
+    {
+      id: "moedb26-12", module: "fs", skill: "fs-sym", arch: "T2", difficulty: 3, type: "mcq",
+      prompt: R`<strong>וריאציית מועד ב' ל-ש' 1 (הוספת מידע פאזה — SP_Class2 שקף 24):</strong> לאות שמחזורו $T=1\,\mathrm{s}$ יש קווים ב-$k=\pm 3$ בגובה $|c_{\pm 3}| = 1/2$, ובנוסף נתון בגרף הפאזה ש-$\angle c_{+3} = -90^\circ$ ו-$\angle c_{-3} = +90^\circ$. מהו האות?`,
+      figure: { type: "fs-magnitude-stem", T: 1, kmax: 5, stems: [{ k: -3, mag: 0.5 }, { k: 3, mag: 0.5 }], title: "|c_k| = 1/2 ב-k=±3 + פאזה ∠c_{+3}=-90°, ∠c_{-3}=+90°", interactive: false },
+      options: [
+        R`$\cos(6\pi t)$`,
+        R`$\sin(6\pi t)$ (כיוון ש-$c_{+3} = -j/2 = \frac{1}{2}e^{-j\pi/2}$ ו-$c_{-3} = +j/2 = \frac{1}{2}e^{+j\pi/2}$)`,
+        R`$-\cos(6\pi t)$`,
+        R`אי אפשר לדעת גם כשנתונה הפאזה`
+      ],
+      correctIndex: 1,
+      optionNotes: [
+        R`עבור $\cos(6\pi t)$ המקדמים ממשיים חיוביים ($c_{\pm 3} = +1/2$), כלומר הפאזה $0^\circ$!`,
+        "",
+        R`עבור $-\cos(6\pi t)$ הפאזה היא $180^\circ$ (לא $\pm 90^\circ$).`,
+        R`כשיודעים גם גודל $|c_k|$ וגם פאזה $\angle c_k$, האות נקבע באופן יחיד!`
+      ],
+      hint: R`בדקו את נוסחת אוילר לסינוס: $\sin(6\pi t) = \frac{e^{j6\pi t}-e^{-j6\pi t}}{2j} = -\frac{j}{2}e^{j6\pi t} + \frac{j}{2}e^{-j6\pi t}$.`,
+      solutionSteps: [
+        R`$c_{+3} = \frac{1}{2}e^{-j90^\circ} = -\frac{j}{2}$ ו-$c_{-3} = +\frac{j}{2} \implies x(t) = \mathbf{\sin(6\pi t)}$.`
+      ]
+    },
+    {
+      id: "moedb26-13", module: "fs", skill: "fs-sym", arch: "T2", difficulty: 2, type: "mcq",
+      prompt: R`<strong>וריאציית מועד ב' ל-ש' 1 (גל מרובע ומסנן — SP_Class2 שקפים 14, 28):</strong> לגל מרובע אי-זוגי בתדר בסיסי $f_0 = 3\,\mathrm{Hz}$ יש קווים בהרמוניות האי-זוגיות בלבד ($k = \pm 1, \pm 3, \pm 5, \dots$). אם מעבירים אותו דרך מסנן נמוך-עובר אידיאלי עם קיטוע ב-$10\,\mathrm{Hz}$, אילו תדרים חיוביים יופיעו ביציאה?`,
+      figure: { type: "fs-magnitude-stem", T: 0.333, kmax: 5, stems: [{ k: -5, mag: 0.25 }, { k: -3, mag: 0.42 }, { k: -1, mag: 1.27 }, { k: 1, mag: 1.27 }, { k: 3, mag: 0.42 }, { k: 5, mag: 0.25 }], title: "ספקטרום |c_k| של גל מרובע ב-f₀ = 3 Hz (רק k אי-זוגיים!)", interactive: false },
+      options: [
+        R`$3,\; 6,\; 9\,\mathrm{Hz}$ (שלושה רכיבים)`,
+        R`$3\,\mathrm{Hz}$ ו-$9\,\mathrm{Hz}$ בלבד (שני רכיבים — ההרמוניה השנייה $6\,\mathrm{Hz}$ מתאפסת בגל מרובע!)`,
+        R`$3\,\mathrm{Hz}$ בלבד`,
+        R`$3,\; 9,\; 15\,\mathrm{Hz}$`
+      ],
+      correctIndex: 1,
+      optionNotes: [
+        R`לגל מרובע אין הרמוניה זוגית ($k=2 \implies 6\,\mathrm{Hz}$ שווה $0$)!`,
+        "",
+        R`גם ההרמוניה השלישית $3\cdot 3 = 9\,\mathrm{Hz}$ קטנה מ-$10\,\mathrm{Hz}$ ועוברת!`,
+        R`$15\,\mathrm{Hz} > 10\,\mathrm{Hz}$ נחסם ע"י המסנן.`
+      ],
+      hint: R`כתבו את ההרמוניות האי-זוגיות של $3\,\mathrm{Hz}$: $3, 9, 15, 21\dots$ וחתכו ב-$10\,\mathrm{Hz}$.`,
+      solutionSteps: [
+        R`הרמוניות הגל המרובע: $f = (2m+1)\cdot 3 = 3, 9, 15, \dots\,\mathrm{Hz}$. מתחת ל-$10\,\mathrm{Hz}$ שורדים רק $3\,\mathrm{Hz}$ ו-$9\,\mathrm{Hz}$.`
+      ]
+    },
+
+    // --- Extra Q2 (Fourier Transform Centered Rect / Scaling) Variations ---
+    {
+      id: "moedb26-14", module: "ft", skill: "ft-pairs", arch: "T3", difficulty: 2, type: "mcq",
+      prompt: R`<strong>וריאציית מועד ב' ל-ש' 2 (שטח קבוע ואנרגיה — SP_Class3 שקף 20):</strong> לוקחים את המלבן הממורכז ממועד א' ($B=1\,\mathrm{s},\; A=2 \implies X(0)=2$, אפס ראשון $\pm 1\,\mathrm{Hz}$), ומכפילים את רוחבו ל-$B'=2\,\mathrm{s}$ תוך חציית גובהו ל-$A'=1$ (כך שהשטח $AB=2$ נשמר). מה קורה ל-$X(f)$?`,
+      figure: { type: "rect-sinc-ft", B: 2, A: 1, fmax: 3, title: "מלבן רחב פי 2 וגובה חצי (B=2 s, A=1): X(0)=2, אפסים ±0.5 Hz", interactive: false },
+      options: [
+        R`$X(0)$ גדל ל-$4$ והאפס הראשון זז ל-$2\,\mathrm{Hz}$`,
+        R`$X(0)$ נשאר $2$, האפס הראשון זז ל-$\pm 0.5\,\mathrm{Hz}$ (ה-$\mathrm{sinc}$ נעשה צר יותר), וחלק גדול יותר מהאנרגיה מתרכז קרוב ל-$f=0$`,
+        R`$X(0)$ קטן ל-$1$ והאפס הראשון נשאר ב-$\pm 1\,\mathrm{Hz}$`,
+        R`$X(f)$ אינו משתנה כלל כי השטח $AB$ לא השתנה`
+      ],
+      correctIndex: 1,
+      optionNotes: [
+        R`$X(0) = A'B' = 1\cdot 2 = 2$ (נשאר $2$!), והאפס הראשון ב-$1/2 = 0.5\,\mathrm{Hz}$.`,
+        "",
+        R`מיקום האפס תלוי ב-$B'$ ($1/2 = 0.5\,\mathrm{Hz}$), לא נשאר ב-$1\,\mathrm{Hz}$!`,
+        R`השטח קובע רק את $X(0)$, אך רוחב המלבן קובע את רוחב ה-$\mathrm{sinc}$!`
+      ],
+      hint: R`בדקו $X'(0) = A'B' = 1\cdot 2$ ואת האפס הראשון $1/B' = 1/2$.`,
+      solutionSteps: [
+        R`$X'(0) = 1\cdot 2 = 2$ (ללא שינוי), אפס ראשון $f_1' = 1/2 = 0.5\,\mathrm{Hz}$ (צר פי 2 $\implies$ ריכוז גבוה יותר של אנרגיה סביב $0$).`
+      ]
+    },
+    {
+      id: "moedb26-15", module: "ft", skill: "ft-pairs", arch: "T3", difficulty: 2, type: "mcq",
+      prompt: R`<strong>וריאציית מועד ב' ל-ש' 2 (מלבן רחב בזמן):</strong> בגרף $X(f)$ של מלבן ממורכז, $X(0) = 8$ והאפסים הראשונים נמצאים ב-$f = \pm 0.25\,\mathrm{Hz}$. איזו טענה נכונה?`,
+      figure: { type: "rect-sinc-ft", B: 4, A: 2, fmax: 1.5, title: "X(f) של מלבן ממורכז: X(0)=8, אפסים ראשונים ±0.25 Hz", interactive: false },
+      options: [
+        R`רוחב המלבן $B = 0.25\,\mathrm{s}$ וגובהו $A = 32$`,
+        R`רוחב המלבן $B = 4\,\mathrm{s}$ וגובהו $A = 2$; חציית הרוחב ($B\to 2\,\mathrm{s}$) מזיזה את האפס הראשון ל-$0.5\,\mathrm{Hz}$ ומקטינה את $X(0)$ ל-$4$`,
+        R`רוחב המלבן $B = 4\,\mathrm{s}$ וגובהו $A = 2$; חציית הרוחב מזיזה את האפס הראשון ל-$0.125\,\mathrm{Hz}$`,
+        R`רוחב המלבן $B = 2\,\mathrm{s}$ וגובהו $A = 4$`
+      ],
+      correctIndex: 1,
+      optionNotes: [
+        R`$1/B = 0.25 \implies B = 1/0.25 = 4\,\mathrm{s}$ (לא $0.25\,\mathrm{s}$!).`,
+        "",
+        R`חציית הרוחב מרחיבה את ה-$\mathrm{sinc}$ (האפס מתרחק ל-$1/2 = 0.5\,\mathrm{Hz}$, לא מתקרב ל-$0.125\,\mathrm{Hz}$!).`,
+        R`עבור $B=2\,\mathrm{s}$ האפס הראשון היה ב-$\pm 0.5\,\mathrm{Hz}$, לא ב-$\pm 0.25\,\mathrm{Hz}$.`
+      ],
+      hint: R`$1/B = 0.25\,\mathrm{Hz} \implies B = 4\,\mathrm{s}$, ואז $A = X(0)/B = 8/4$.`,
+      solutionSteps: [
+        R`$B = 1/0.25 = 4\,\mathrm{s}$, \; $A = 8/4 = 2$. חציית $B$ ל-$2\,\mathrm{s}$ נותנת $X'(0) = 2\cdot 2 = 4$ ואפס ראשון $1/2 = 0.5\,\mathrm{Hz}$.`
+      ]
+    },
+    {
+      id: "moedb26-16", module: "ft", skill: "ft-pairs", arch: "T3", difficulty: 2, type: "mcq",
+      prompt: R`<strong>וריאציית מועד ב' ל-ש' 2 (דואליות באקספוננט — SP_Class3 שקף 16):</strong> נתון זוג ההתמרה $x(t)=e^{-\lambda|t|} \leftrightarrow X(f)=\frac{2\lambda}{\lambda^2+(2\pi f)^2}$. אם <strong>מכפילים את $\lambda$ פי 2</strong>, מה קורה לזמן שבו האות יורד לחצי מערכו ולתדר שבו $X(f)$ יורד לחצי מערכו?`,
+      figure: { type: "ft-time-freq", terms: [{ type: "exp", A: 1, a: 2, t0: 0 }], tmax: 2.5, fmax: 2.5 },
+      options: [
+        R`גם הזמן וגם התדר גדלים פי $2$`,
+        R`זמן הדעיכה לחצי <strong>קטן פי 2</strong> (האות צר יותר בזמן), ותדר חצי-הגובה <strong>גדל פי 2</strong> (הספקטרום רחב יותר בתדר — דואליות!)`,
+        R`זמן הדעיכה לחצי גדל פי $2$ והתדר קטן פי $2$`,
+        R`שניהם נשארים ללא שינוי`
+      ],
+      correctIndex: 1,
+      optionNotes: [
+        R`דואליות זמן-תדר היא תמיד הופכית — אי אפשר ששניהם יגדלו יחד!`,
+        "",
+        R`$\lambda$ גדול יותר פירושו דעיכה <strong>מהירה יותר</strong> (זמן קצר יותר!).`,
+        R`סקלת הזמן התכווצה פי 2 ולכן סקלת התדר מתרחבת פי 2.`
+      ],
+      hint: R`האות החדש הוא $x(2t)$ — לפי תכונת שינוי הסקלה (שקף 13), כיווץ בזמן פי 2 מרחיב את התדר פי 2!`,
+      solutionSteps: [
+        R`הכפלת $\lambda$ פי 2 מחליפה $t \to 2t$ (דעיכה מהירה פי 2 $\implies$ זמן חצי-ערך קטן פי 2), ובתדר $f_{\text{half}} = \lambda/(2\pi)$ גדל פי 2!`
+      ]
+    },
+
+    // --- Extra Q3 (Resolution & Windows 2/T, 4/T, Weak vs Strong Tone) Variations ---
+    {
+      id: "moedb26-17", module: "ft", skill: "ft-window", arch: "T4b", difficulty: 3, type: "mcq",
+      prompt: R`<strong>וריאציית מועד ב' ל-ש' 3 (מלכודת הגבול T=4s! ממפתח מועד א'):</strong> מודדים שני קוסינוסים שווי-אמפליטודה ב-$10\,\mathrm{Hz}$ וב-$10.5\,\mathrm{Hz}$ בחלון מלבני באורך <strong>$T = 4\,\mathrm{s}$ בדיוק</strong>. מה רואים בגרף $|X(f)|$ לפי מפתח הקורס?`,
+      figure: { type: "resolution-lobe", f1: 10, f2: 10.5, T: 4, win: "rect", title: "מקרה קצה T = 4 s (2/T = 0.5 Hz = Δf): האונות בדיוק נוגעות!", interactive: false },
+      options: [
+        R`רוחב האונה הראשית הוא $2/T = 0.5\,\mathrm{Hz}$ — האפס של $10\,\mathrm{Hz}$ ($10.25$) והאפס של $10.5\,\mathrm{Hz}$ ($10.25$) <strong>נוגעים בדיוק</strong> (גבולי — להפרדה מלאה של שתי אונות נדרש $T > 4\,\mathrm{s}$!)`,
+        R`שתי האונות רחוקות מאוד זו מזו כי $1/T = 0.25\,\mathrm{Hz}$`,
+        R`האונות חופפות לחלוטין כאילו $T=1\,\mathrm{s}$`,
+        R`ריפוד באפסים של הרשומה בת $4$ השניות יצמצם את האונה ל-$0.1\,\mathrm{Hz}$`
+      ],
+      correctIndex: 0,
+      optionNotes: [
+        "",
+        R`לפי מפתח מועד א' הרשמי: ב-$T=4\,\mathrm{s}$ האונות בדיוק נוגעות (רוחב $2/T = 0.5 = \Delta f$), ולכן להפרדה מלאה דרוש אי-שוויון חזק $T > 4\,\mathrm{s}$!`,
+        R`ב-$T=4\,\mathrm{s}$ הרוחב כבר הצטמצם פי 4 ($2\,\mathrm{Hz} \to 0.5\,\mathrm{Hz}$).`,
+        R`ריפוד באפסים אף פעם אינו מצר את האונה הראשית.`
+      ],
+      hint: R`חשבו היכן נופל האפס הימני של $10\,\mathrm{Hz}$ ($10 + 1/4$) והאפס השמאלי של $10.5\,\mathrm{Hz}$ ($10.5 - 1/4$).`,
+      solutionSteps: [
+        R`ב-$T=4\,\mathrm{s}$: $2/T = 0.5\,\mathrm{Hz} = \Delta f$, ולכן האונות בדיוק נוגעות ב-$10.25\,\mathrm{Hz}$. במפתח הקורס דורשים $2/T < \Delta f \iff T > 4\,\mathrm{s}$.`
+      ]
+    },
+    {
+      id: "moedb26-18", module: "ft", skill: "ft-window", arch: "T4b", difficulty: 3, type: "mcq",
+      prompt: R`<strong>וריאציית מועד ב' ל-ש' 3 (רכיב חלש ליד רכיב חזק — SP_Class4 שקף 27):</strong> אות מורכב מקוסינוס חזק ב-$10\,\mathrm{Hz}$ (אמפליטודה $1$) ורכיב תקלה חלש ב-$12.5\,\mathrm{Hz}$ (אמפליטודה $0.01$, כלומר $-40\,\mathrm{dB}$), בחלון מלבני של $T=1\,\mathrm{s}$. הרכיב החלש <strong>נבלע בזליגת האונות הצדיות ($-13.3\,\mathrm{dB}$)</strong> של המלבן! מהי הפעולה הנכונה לחשוף אותו?`,
+      figure: { type: "windowing-compare" },
+      options: [
+        R`לרפד את הרשומה באפסים פי $8$`,
+        R`להכפיל את קצב הדגימה $f_s$ פי $4$`,
+        R`להחליף את החלון המלבני לחלון <strong>Hanning / Hamming</strong> (שמנחית אונות צד ל-$-31.5 / -42\,\mathrm{dB}$ וחושף את הרכיב החלש!)`,
+        R`לקצר את הרשומה ל-$T=0.5\,\mathrm{s}$`
+      ],
+      correctIndex: 2,
+      optionNotes: [
+        R`ריפוד באפסים שומר על אותן אונות צד של $-13.3\,\mathrm{dB}$!`,
+        R`העלאת $f_s$ אינה מורידה את אונות הצד של חלון מלבני.`,
+        "",
+        R`קיצור $T$ רק מרחיב את האונה הראשית ומחמיר את הבליעה!`
+      ],
+      hint: R`ראו <code>SP_Class4</code> שקפים 24–27: איך מנמיכים אונות צד מ-$-13.3\,\mathrm{dB}$ ל-$-42\,\mathrm{dB}$?`,
+      solutionSteps: [
+        R`הבעיה היא גובה אונות הצד ($-13.3\,\mathrm{dB} > -40\,\mathrm{dB}$), לא $f_s$ ולא צפיפות הרשת $\implies$ עוברים לחלון Hanning/Hamming (במיוחד Hamming שמנחית ל-$-42\,\mathrm{dB}$)!`
+      ]
+    },
+    {
+      id: "moedb26-19", module: "ft", skill: "ft-window", arch: "T4b", difficulty: 2, type: "mcq",
+      prompt: R`<strong>וריאציית מועד ב' ל-ש' 3 (מרווח גדול יותר Δf=2 Hz):</strong> מודדים שני קוסינוסים שווי-אמפליטודה ב-$10\,\mathrm{Hz}$ וב-$12\,\mathrm{Hz}$ ($\Delta f = 2\,\mathrm{Hz}$) בחלון מלבני באורך $T = 0.5\,\mathrm{s}$ (רוחב אונה $2/0.5 = 4\,\mathrm{Hz}$). איזה אורך רשומה $T$ מפריד בין שתי האונות הראשיות?`,
+      figure: { type: "resolution-lobe", f1: 10, f2: 12, T: 0.5, win: "rect", title: "10 Hz מול 12 Hz (Δf = 2 Hz) בחלון מלבני T = 0.5 s", interactive: false },
+      options: [
+        R`רשומה של $0.5\,\mathrm{s}$ כבר מפרידה כי $1/T = 2\,\mathrm{Hz}$`,
+        R`רשומה ארוכה משנייה אחת ($T > 1\,\mathrm{s}$), כי נדרש $2/T < 2\,\mathrm{Hz}$`,
+        R`רשומה ארוכה מ-$4$ שניות ($T > 4\,\mathrm{s}$)`,
+        R`ריפוד של הרשומה באפסים ל-$400$ נקודות`
+      ],
+      correctIndex: 1,
+      optionNotes: [
+        R`מלכודת $1/T$! ב-$T=0.5\,\mathrm{s}$ רוחב האונה הוא $2/0.5 = 4\,\mathrm{Hz} > 2\,\mathrm{Hz}$!`,
+        "",
+        R`$4\,\mathrm{s}$ היה עבור $\Delta f=0.5\,\mathrm{Hz}$; כאן $\Delta f = 2\,\mathrm{Hz} \implies T > 2/2 = 1\,\mathrm{s}$!`,
+        R`ריפוד באפסים אינו מפריד תדרים.`
+      ],
+      hint: R`הציבו $\Delta f = 2\,\mathrm{Hz}$ בכלל $2/T < \Delta f$.`,
+      solutionSteps: [
+        R`$2/T < 2 \implies \mathbf{T > 1\,\mathrm{s}}$.`
+      ]
+    },
+
+    // --- Extra Q4 (DFT Bins, Padding, Fixed-fs 2T, Leakage, Normalization) Variations ---
+    {
+      id: "moedb26-20", module: "dft", skill: "dft-pad", arch: "T7", difficulty: 2, type: "mcq",
+      prompt: R`<strong>וריאציית מועד ב' ל-ש' 4 (הארכת הקלטה T→2T ב-f_s קבוע — SP_Class6 שקף 12):</strong> עבור קוסינוס $5\,\mathrm{Hz}$ שנדגם ב-$f_s = 100\,\mathrm{Hz}$, מאריכים את ההקלטה מ-$T=1\,\mathrm{s}$ ($N=100, k=5, 95$) ל-<strong>$T=2\,\mathrm{s}$ באותו קצב דגימה</strong> ($N=200$). מה קורה לפיקים, למרווח הבינים ולגבול נייקוויסט?`,
+      figure: { type: "dft-static", f: 5, fs: 100, N: 200, L: 200, A: 1, wave: "cos", normMode: "norm-N", title: "אחרי הארכת הקלטה ל-T=2 s באותו f_s=100 Hz (N=200)", height: 195 },
+      options: [
+        R`הפיקים נשארים ב-$k=5, 95$ ונייקוויסט גדל ל-$100\,\mathrm{Hz}$`,
+        R`הפיקים עוברים ל-$k=10$ ול-$k=190$ (עדיין $5\,\mathrm{Hz}$), מרווח הבינים קטן ל-$0.5\,\mathrm{Hz}$ (ההפרדה משתפרת פי 2!), ונייקוויסט נשאר $50\,\mathrm{Hz}$`,
+        R`התדר הנצפה גדל ל-$10\,\mathrm{Hz}$`,
+        R`גם ההפרדה וגם נייקוויסט גדלים פי $2$`
+      ],
+      correctIndex: 1,
+      optionNotes: [
+        R`נייקוויסט $f_s/2 = 50\,\mathrm{Hz}$ תלוי רק ב-$f_s$, שלא השתנה!`,
+        "",
+        R`התדר הפיזיקלי הוא עדיין $5\,\mathrm{Hz}$ ($10\cdot 0.5 = 5\,\mathrm{Hz}$).`,
+        R`נייקוויסט אינו גדל כש-$f_s$ קבוע!`
+      ],
+      hint: R`בדקו: $T=2\,\mathrm{s} \implies \Delta f = 0.5\,\mathrm{Hz}$, $k = 5/0.5 = 10$, מראה $200-10=190$, $f_N = 100/2 = 50\,\mathrm{Hz}$.`,
+      solutionSteps: [
+        R`ב-$T=2\,\mathrm{s}, N=200$: $\Delta f = 0.5\,\mathrm{Hz}$, $k = 10$ ומראה $190$, ההפרדה ($2/T$) משתפרת פי 2, ו-$f_N = 50\,\mathrm{Hz}$ ללא שינוי.`
+      ]
+    },
+    {
+      id: "moedb26-21", module: "dft", skill: "dft-pad", arch: "T7", difficulty: 3, type: "mcq",
+      prompt: R`<strong>וריאציית מועד ב' ל-ש' 4 (תדר מחוץ לרשת — זליגה + ריפוד):</strong> קוסינוס בתדר <strong>$5.5\,\mathrm{Hz}$</strong> (מספר לא שלם של מחזורים!) נדגם ב-$f_s=100\,\mathrm{Hz}$ למשך $T=1\,\mathrm{s}$ ($N=100$). מה קורה לפני ואחרי ריפוד באפסים ל-$L=400$?`,
+      figure: { type: "dft-static", f: 5.5, fs: 100, N: 100, L: 100, A: 1, wave: "cos", normMode: "norm-N", title: "5.5 Hz בחלון T=1 s (מחוץ לרשת!) — זליגה ספקטרלית", height: 195 },
+      options: [
+        R`לפני ריפוד יש שני פיקים נקיים בלבד ואפס בשאר הבינים`,
+        R`מופיעה <strong>זליגה ספקטרלית</strong> לבינים שכנים ($k=5, 6$ וכו'); ריפוד ל-$L=400$ ממקם דגימת רשת ב-$k=22$ ($5.5\,\mathrm{Hz}$) ומחליק את עקומת ה-$\mathrm{sinc}$, אך <strong>אינו מעלים</strong> את הזליגה או משפר הפרדה`,
+        R`ריפוד ל-$L=400$ מעלים לחלוטין את הזליגה והופך את הספקטרום לשני קווים נקיים בלבד`,
+        R`התדר $5.5\,\mathrm{Hz}$ עובר קיפול כי הוא אינו שלם`
+      ],
+      correctIndex: 1,
+      optionNotes: [
+        R`אפס בשאר הבינים מתקבל רק כשנכנס מספר <strong>שלם</strong> של מחזורים בחלון!`,
+        "",
+        R`ריפוד באפסים רק מוסיף נקודות על אותה עקומת sinc — האונות הצדיות (הזליגה) נשארות!`,
+        R`$5.5\,\mathrm{Hz} < 50\,\mathrm{Hz}$ — אין קיפול (Aliasing), יש זליגה (Leakage)!`
+      ],
+      hint: R`הבחינו בין זליגה (תדר לא שלם ביחס ל-$1/T$) לבין קיפול (תדר מעל $f_s/2$).`,
+      solutionSteps: [
+        R`$5.5$ מחזורים אינם שלמים $\implies$ זליגה ספקטרלית. ריפוד ל-$L=400$ ($\Delta f=0.25$) מציב בין ב-$k=5.5/0.25=22$, אך הזליגה ורוחב האונה אינם משתנים.`
+      ]
+    },
+    {
+      id: "moedb26-22", module: "dft", skill: "dft-bins", arch: "T7", difficulty: 2, type: "mcq",
+      prompt: R`<strong>וריאציית מועד ב' ל-ש' 4 (מוסכמת הרצאה 6 סטנדרטית מול תרגול 3):</strong> $N=100$ דגימות ב-$f_s=100\,\mathrm{Hz}$ של $2\cos(2\pi\cdot 5t)$. אם מחשבים DFT <strong>סטנדרטי (הרצאה 6 — ללא חלוקה ב-$N$)</strong> לעומת DFT <strong>מנורמל ($1/N$ — תרגול 3)</strong>, מהו גובה הפיק ב-$k=5$ בכל מוסכמה?`,
+      figure: { type: "dft-static", f: 5, fs: 100, N: 100, L: 100, A: 2, wave: "cos", normMode: "standard", title: "DFT סטנדרטי (הרצאה 6, ללא 1/N) של 2·cos(2π·5t): שיא = N·A/2 = 100!", height: 195 },
+      options: [
+        R`בשתיהן גובה הפיק הוא $1$`,
+        R`בסטנדרטי (הרצאה 6): $\frac{N\cdot A}{2} = \mathbf{100}$; במנורמל ($1/N$, תרגול 3): $\frac{A}{2} = \mathbf{1}$`,
+        R`בסטנדרטי: $200$; במנורמל: $2$`,
+        R`בסטנדרטי: $50$; במנורמל: $0.5$`
+      ],
+      correctIndex: 1,
+      optionNotes: [
+        R`חלוקה ב-$N=100$ מקטינה את השיא פי $100$!`,
+        "",
+        R`קוסינוס מתחלק לשני פיקים ($k=5$ ו-$k=95$), לכן יש חלוקה ב-$2$ ($NA/2=100$, $A/2=1$)!`,
+        R`$50$ ו-$0.5$ היו עבור אמפליטודה $A=1$, כאן האמפליטודה $A=2$!`
+      ],
+      hint: R`הציבו $N=100, A=2$ ב-$NA/2$ (סטנדרטי) וב-$A/2$ (מנורמל).`,
+      solutionSteps: [
+        R`סטנדרטי: $100\cdot 2/2 = 100$; מנורמל $1/N$: $2/2 = 1$.`
+      ]
+    },
+
+    // --- Extra Q5 (Sampling Time-Domain Aliasing & Edge Cases) Variations ---
+    {
+      id: "moedb26-23", module: "sampling", skill: "samp-aa", arch: "T5", difficulty: 2, type: "mcq",
+      prompt: R`<strong>וריאציית מועד ב' ל-ש' 5 (הפיכת "לא יכול" ל-"כן יכול"! — SP_Class5 שקף 22):</strong> דגימות בקצב $f_s = 50\,\mathrm{Hz}$ עוברות דרך קוסינוס של $18\,\mathrm{Hz}$. איזה מהתדרים הבאים <strong>כן יכול</strong> להיות האות שלפני הדגימה?`,
+      figure: { type: "sampling-time-alias", fs: 50, fBase: 18, wave: "cos", tEnd: 0.2, candidates: [18, 32, 20, 40], title: "דגימות ב-f_s = 50 Hz על cos(2π·18t)", interactive: false },
+      options: [
+        R`$20\,\mathrm{Hz}$`,
+        R`$25\,\mathrm{Hz}$`,
+        R`$32\,\mathrm{Hz}$ (כי $50 - 18 = 32$, ולכן $\cos(2\pi\cdot 32\frac{n}{50}) = \cos(2\pi\cdot 18\frac{n}{50})$!)`,
+        R`$40\,\mathrm{Hz}$`
+      ],
+      correctIndex: 2,
+      optionNotes: [
+        R`$20\,\mathrm{Hz} < f_N = 25\,\mathrm{Hz}$ נשאר $20\,\mathrm{Hz} \ne 18\,\mathrm{Hz}$.`,
+        R`$25\,\mathrm{Hz} = f_N$ נשאר $25\,\mathrm{Hz} \ne 18\,\mathrm{Hz}$.`,
+        "",
+        R`$40\,\mathrm{Hz}$ מתקפל אל $50 - 40 = 10\,\mathrm{Hz} \ne 18\,\mathrm{Hz}$.`
+      ],
+      hint: R`חשבו $f_{\text{possible}} = |50m \pm 18| = 18, 32, 68, 82\dots\,\mathrm{Hz}$.`,
+      solutionSteps: [
+        R`עבור $m=1$: $|50 - 18| = \mathbf{32\,\mathrm{Hz}}$ מפיק דגימות זהות לחלוטין לקוסינוס $18\,\mathrm{Hz}$!`
+      ]
+    },
+    {
+      id: "moedb26-24", module: "sampling", skill: "samp-fold", arch: "T5", difficulty: 3, type: "mcq",
+      prompt: R`<strong>וריאציית מועד ב' ל-ש' 5 (מקרה קצה נייקוויסט f = f_s/2):</strong> דוגמים בקצב $f_s = 100\,\mathrm{Hz}$ ומקבלים סדרת דגימות מתחלפת $+1, -1, +1, -1, \dots$ (כלומר $x[n] = (-1)^n$). איזה מהאותות הבאים <strong>לא יכול</strong> לייצר דגימות אלה?`,
+      figure: { type: "sampling-time-alias", fs: 100, fBase: 50, wave: "cos", tEnd: 0.1, candidates: [50, 150, 250, 100], title: "דגימות מתחלפות (-1)^n בקצב f_s = 100 Hz (נייקוויסט!)", interactive: false },
+      options: [
+        R`$\cos(2\pi\cdot 50\,t)$`,
+        R`$\cos(2\pi\cdot 150\,t)$`,
+        R`$\sin(2\pi\cdot 50\,t)$ (נותן $\sin(\pi n) \equiv 0$ בכל דגימה — נעלם לגמרי!)`,
+        R`$\cos(2\pi\cdot 250\,t)$`
+      ],
+      correctIndex: 2,
+      optionNotes: [
+        R`$\cos(\pi n) = (-1)^n$ — תואם!`,
+        R`$\cos(3\pi n) = (-1)^n$ — תואם!`,
+        "",
+        R`$\cos(5\pi n) = (-1)^n$ — תואם!`
+      ],
+      hint: R`הציבו $t_n = n/100$ בכל אחד מהאותות: $\cos(\pi n) = (-1)^n$ מול $\sin(\pi n) = 0$!`,
+      solutionSteps: [
+        R`$\cos((2m+1)\pi n) = (-1)^n$ לכל $50, 150, 250\,\mathrm{Hz}$, ואילו $\sin(2\pi\cdot 50\frac{n}{100}) = \sin(\pi n) \equiv \mathbf{0}$!`
+      ]
+    },
+    {
+      id: "moedb26-25", module: "sampling", skill: "samp-aa", arch: "T5", difficulty: 2, type: "mcq",
+      prompt: R`<strong>וריאציית מועד ב' ל-ש' 5 (קצב דגימה f_s=120 Hz):</strong> דגימות בקצב $f_s = 120\,\mathrm{Hz}$ עוברות דרך קוסינוס של $20\,\mathrm{Hz}$. איזה תדר <strong>לא יכול</strong> להיות האות שלפני הדגימה?`,
+      figure: { type: "sampling-time-alias", fs: 120, fBase: 20, wave: "cos", tEnd: 0.1, candidates: [20, 100, 140, 50], title: "דגימות ב-f_s = 120 Hz על cos(2π·20t)", interactive: false },
+      options: [
+        R`$20\,\mathrm{Hz}$`,
+        R`$100\,\mathrm{Hz}$`,
+        R`$140\,\mathrm{Hz}$`,
+        R`$50\,\mathrm{Hz}$`
+      ],
+      correctIndex: 3,
+      optionNotes: [
+        R`$m=0$: $20\,\mathrm{Hz}$ תואם.`,
+        R`$120 - 20 = 100\,\mathrm{Hz}$ תואם.`,
+        R`$120 + 20 = 140\,\mathrm{Hz}$ תואם.`,
+        ""
+      ],
+      hint: R`בדקו $|120m \pm 20| = 20, 100, 140, 220, 260\dots\,\mathrm{Hz}$.`,
+      solutionSteps: [
+        R`$50\,\mathrm{Hz} < f_N = 60\,\mathrm{Hz}$ אינו מתקפל ומפיק דגימות שונות מ-$20\,\mathrm{Hz}$ (בעוד $100, 140\,\mathrm{Hz}$ זהים!).`
+      ]
     }
   ];
 })();

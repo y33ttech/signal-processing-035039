@@ -14,6 +14,7 @@ const fail = (id, msg) => { errors++; console.error(`FAIL [${id}]: ${msg}`); };
 const scanFiles = [
   "index.html",
   "exam.html",
+  "moed-b.html",
   "START-HERE.html",
   "styles/custom.css",
   ...fs.readdirSync(path.join(ROOT, "js")).map((f) => "js/" + f),

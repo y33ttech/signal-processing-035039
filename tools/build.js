@@ -24,8 +24,8 @@ for (const f of [
 const { modules, workflows, caseStudies, graphicalSolutions, questions, mockExams, lessons } = ctx.window.SP;
 
 const parts = [
-  `<h1>עיבוד אותות לדיאגנוסטיקה ותנודות (035039) — עותק סטטי v1.0</h1>`,
-  `<p>קורס אינטראקטיבי + חדר בוחן חומר פתוח (עד כולל DFT): ${modules.length} מודולים, ${lessons.length} שיעורים מודרכים, ${workflows.length} אלגוריתמי פתרון, ${(graphicalSolutions || []).length} פתרונות גרפיים, ${(mockExams || []).length} בחנים מדמים ו-${questions.length} שאלות תרגול.</p>`
+  `<h1>עיבוד אותות לדיאגנוסטיקה ותנודות (035039) — עותק סטטי v2.1</h1>`,
+  `<p>קורס אינטראקטיבי + מרכז מועד א׳/ב׳ 2027 + חדר בוחן חומר פתוח (עד כולל DFT): ${modules.length} מודולים, ${lessons.length} שיעורים מודרכים, ${workflows.length} אלגוריתמי פתרון, ${(graphicalSolutions || []).length} פתרונות גרפיים, ${(mockExams || []).length} בחנים מדמים ו-${questions.length} שאלות תרגול.</p>`
 ];
 
 for (const m of modules) {
@@ -52,7 +52,7 @@ if (fs.existsSync(shPath)) {
   const csStart = "<!-- COUNT-SUMMARY -->", csEnd = "<!-- /COUNT-SUMMARY -->";
   const a0 = sh.indexOf(csStart), a1 = sh.indexOf(csEnd);
   if (a0 >= 0 && a1 > a0) {
-    const summary = `${modules.length} מודולים, ${lessons.length} שיעורים מודרכים, 4 מעבדות Canvas אינטראקטיביות, ${questions.length} שאלות תרגול (כולל 6 שאלות גרפים), ${(graphicalSolutions || []).length} פתרונות גרפיים ו-${(mockExams || []).length} בחנים מדמים מלאים עם מחוון ניקוד.`;
+    const summary = `${modules.length} מודולים, ${lessons.length} שיעורים מודרכים, 4 מעבדות Canvas אינטראקטיביות, ${questions.length} שאלות תרגול (כולל 25 וריאציות מועד ב׳ 2027), ${(graphicalSolutions || []).length} פתרונות גרפיים ו-5 סימולציות 30 דק׳.`;
     fs.writeFileSync(shPath, sh.slice(0, a0 + csStart.length) + summary + sh.slice(a1), "utf8");
   }
 }
